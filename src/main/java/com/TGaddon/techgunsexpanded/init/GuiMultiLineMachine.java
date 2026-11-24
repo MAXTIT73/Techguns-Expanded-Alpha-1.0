@@ -67,6 +67,17 @@ public abstract class GuiMultiLineMachine extends PoweredTileEntGui {
         }
     }
 
+    /**
+     * A working line's progress arrow at (x, y), window texture bound: the
+     * Techguns presses' arrow, filling downwards. Machines with another arrow
+     * override this.
+     */
+    protected void drawProgressArrow(TileEntityMultiLineMachine.Line line, int x, int y) {
+        int h = line.getProgressScaled(MachineLayout.ARROW_H);
+        Gui.drawModalRectWithCustomSizedTexture(x, y, this.layout.arrowU, this.layout.arrowV,
+                MachineLayout.ARROW_W, h + 1, this.layout.textureWidth, this.layout.textureHeight);
+    }
+
     /** The machine's own text and the like, in window coordinates. */
     protected void drawMachineForeground(int mouseX, int mouseY) {
     }
@@ -80,10 +91,8 @@ public abstract class GuiMultiLineMachine extends PoweredTileEntGui {
         this.mc.getTextureManager().bindTexture(this.layout.texture);
         for (TileEntityMultiLineMachine.Line line : this.machine.lines) {
             if (line.isWorking()) {
-                int h = line.getProgressScaled(MachineLayout.ARROW_H);
-                Gui.drawModalRectWithCustomSizedTexture(this.layout.lineX[line.index] + this.layout.arrowDX,
-                        this.layout.lineY[line.index] + this.layout.arrowDY, this.layout.arrowU, this.layout.arrowV,
-                        MachineLayout.ARROW_W, h + 1, this.layout.textureWidth, this.layout.textureHeight);
+                this.drawProgressArrow(line, this.layout.lineX[line.index] + this.layout.arrowDX,
+                        this.layout.lineY[line.index] + this.layout.arrowDY);
             }
         }
         this.drawMachineForeground(mouseX, mouseY);

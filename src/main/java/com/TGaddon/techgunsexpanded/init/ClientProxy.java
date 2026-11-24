@@ -366,6 +366,36 @@ public final class ClientProxy {
                 new techguns.client.models.machines.ModelAmmoPress(), "professional_ammo_press");
         registerMachine(ModBlocks.ELITE_AMMO_PRESS, TileEntityEliteAmmoPress.class,
                 new techguns.client.models.machines.ModelAmmoPress(), "elite_ammo_press");
+
+        // Multi-line Charging Stations: block models (a copy of Techguns' OBJ
+        // model per tier, with the tier's texture - see their blockstates),
+        // plus a renderer for the items being charged.
+        net.minecraftforge.client.model.obj.OBJLoader.INSTANCE.addDomain(TechgunsExpanded.MODID);
+        registerChargingStation(ModBlocks.ADVANCED_CHARGING_STATION, TileEntityAdvancedChargingStation.class);
+        registerChargingStation(ModBlocks.PROFESSIONAL_CHARGING_STATION, TileEntityProfessionalChargingStation.class);
+        registerChargingStation(ModBlocks.ELITE_CHARGING_STATION, TileEntityEliteChargingStation.class);
+
+        // Multi-line Blast Furnaces: block models (Techguns' Blast Furnace model
+        // with the tier's textures), plus the lava glow behind the grate.
+        registerBlastFurnace(ModBlocks.ADVANCED_BLAST_FURNACE, TileEntityAdvancedBlastFurnace.class);
+        registerBlastFurnace(ModBlocks.PROFESSIONAL_BLAST_FURNACE, TileEntityProfessionalBlastFurnace.class);
+        registerBlastFurnace(ModBlocks.ELITE_BLAST_FURNACE, TileEntityEliteBlastFurnace.class);
+    }
+
+    private static void registerBlastFurnace(net.minecraft.block.Block block,
+                                             Class<? extends TileEntityMultiLineBlastFurnace> tile) {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(tile,
+                new RenderMultiLineBlastFurnace());
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0,
+                new ModelResourceLocation(block.getRegistryName(), "inventory"));
+    }
+
+    private static void registerChargingStation(net.minecraft.block.Block block,
+                                                Class<? extends TileEntityMultiLineChargingStation> tile) {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(tile,
+                new RenderMultiLineChargingStation());
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0,
+                new ModelResourceLocation(block.getRegistryName(), "inventory"));
     }
 
     private static void registerMachine(net.minecraft.block.Block block,

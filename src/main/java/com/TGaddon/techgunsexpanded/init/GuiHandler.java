@@ -30,6 +30,24 @@ public class GuiHandler implements IGuiHandler {
     /** Elite Ammo Press window (four press lines, extra wide window). */
     public static final int ELITE_AMMO_PRESS = 14;
 
+    /** Advanced Charging Station window (two lines). */
+    public static final int ADVANCED_CHARGING_STATION = 15;
+
+    /** Professional Charging Station window (three lines). */
+    public static final int PROFESSIONAL_CHARGING_STATION = 16;
+
+    /** Elite Charging Station window (four lines). */
+    public static final int ELITE_CHARGING_STATION = 17;
+
+    /** Advanced Blast Furnace window (two lines). */
+    public static final int ADVANCED_BLAST_FURNACE = 18;
+
+    /** Professional Blast Furnace window (three lines, wider window). */
+    public static final int PROFESSIONAL_BLAST_FURNACE = 19;
+
+    /** Elite Blast Furnace window (four lines, wider window). */
+    public static final int ELITE_BLAST_FURNACE = 20;
+
     /** Laser Drill settings window - bound to the drill in hand, not to a block. */
     public static final int LASER_DRILL = 8;
 
@@ -89,6 +107,30 @@ public class GuiHandler implements IGuiHandler {
             return new ContainerMultiLineAmmoPress(player.inventory, (TileEntityEliteAmmoPress) te,
                     AmmoPressLayout.ELITE);
         }
+        if (id == ADVANCED_CHARGING_STATION && te instanceof TileEntityAdvancedChargingStation) {
+            return new ContainerMultiLineChargingStation(player.inventory, (TileEntityAdvancedChargingStation) te,
+                    ChargingStationLayout.ADVANCED);
+        }
+        if (id == PROFESSIONAL_CHARGING_STATION && te instanceof TileEntityProfessionalChargingStation) {
+            return new ContainerMultiLineChargingStation(player.inventory, (TileEntityProfessionalChargingStation) te,
+                    ChargingStationLayout.PROFESSIONAL);
+        }
+        if (id == ELITE_CHARGING_STATION && te instanceof TileEntityEliteChargingStation) {
+            return new ContainerMultiLineChargingStation(player.inventory, (TileEntityEliteChargingStation) te,
+                    ChargingStationLayout.ELITE);
+        }
+        if (id == ADVANCED_BLAST_FURNACE && te instanceof TileEntityAdvancedBlastFurnace) {
+            return new ContainerMultiLineBlastFurnace(player.inventory, (TileEntityAdvancedBlastFurnace) te,
+                    BlastFurnaceLayout.ADVANCED);
+        }
+        if (id == PROFESSIONAL_BLAST_FURNACE && te instanceof TileEntityProfessionalBlastFurnace) {
+            return new ContainerMultiLineBlastFurnace(player.inventory, (TileEntityProfessionalBlastFurnace) te,
+                    BlastFurnaceLayout.PROFESSIONAL);
+        }
+        if (id == ELITE_BLAST_FURNACE && te instanceof TileEntityEliteBlastFurnace) {
+            return new ContainerMultiLineBlastFurnace(player.inventory, (TileEntityEliteBlastFurnace) te,
+                    BlastFurnaceLayout.ELITE);
+        }
         return null;
     }
 
@@ -139,6 +181,24 @@ public class GuiHandler implements IGuiHandler {
         }
         if (id == ELITE_AMMO_PRESS && te instanceof TileEntityEliteAmmoPress) {
             return new GuiEliteAmmoPress(player.inventory, (TileEntityEliteAmmoPress) te);
+        }
+        if (id == ADVANCED_CHARGING_STATION && te instanceof TileEntityAdvancedChargingStation) {
+            return new GuiAdvancedChargingStation(player.inventory, (TileEntityAdvancedChargingStation) te);
+        }
+        if (id == PROFESSIONAL_CHARGING_STATION && te instanceof TileEntityProfessionalChargingStation) {
+            return new GuiProfessionalChargingStation(player.inventory, (TileEntityProfessionalChargingStation) te);
+        }
+        if (id == ELITE_CHARGING_STATION && te instanceof TileEntityEliteChargingStation) {
+            return new GuiEliteChargingStation(player.inventory, (TileEntityEliteChargingStation) te);
+        }
+        if (id == ADVANCED_BLAST_FURNACE && te instanceof TileEntityAdvancedBlastFurnace) {
+            return new GuiAdvancedBlastFurnace(player.inventory, (TileEntityAdvancedBlastFurnace) te);
+        }
+        if (id == PROFESSIONAL_BLAST_FURNACE && te instanceof TileEntityProfessionalBlastFurnace) {
+            return new GuiProfessionalBlastFurnace(player.inventory, (TileEntityProfessionalBlastFurnace) te);
+        }
+        if (id == ELITE_BLAST_FURNACE && te instanceof TileEntityEliteBlastFurnace) {
+            return new GuiEliteBlastFurnace(player.inventory, (TileEntityEliteBlastFurnace) te);
         }
         return null;
     }

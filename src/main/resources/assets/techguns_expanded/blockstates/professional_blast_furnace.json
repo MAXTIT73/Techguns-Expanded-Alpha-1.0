@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "techguns_expanded:professional_blast_furnace"
+        },
+        "facing=south": {
+            "model": "techguns_expanded:professional_blast_furnace",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "techguns_expanded:professional_blast_furnace",
+            "y": 270
+        },
+        "facing=east": {
+            "model": "techguns_expanded:professional_blast_furnace",
+            "y": 90
+        }
+    }
+}

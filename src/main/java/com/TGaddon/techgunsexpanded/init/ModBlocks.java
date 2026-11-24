@@ -25,6 +25,12 @@ public class ModBlocks {
     public static Block ADVANCED_AMMO_PRESS;
     public static Block PROFESSIONAL_AMMO_PRESS;
     public static Block ELITE_AMMO_PRESS;
+    public static Block ADVANCED_CHARGING_STATION;
+    public static Block PROFESSIONAL_CHARGING_STATION;
+    public static Block ELITE_CHARGING_STATION;
+    public static Block ADVANCED_BLAST_FURNACE;
+    public static Block PROFESSIONAL_BLAST_FURNACE;
+    public static Block ELITE_BLAST_FURNACE;
     public static Block DOOR_CHARGE;
 
     public static ItemBlock TUNGSTEN_CARBIDE_ORE_ITEM;
@@ -44,6 +50,12 @@ public class ModBlocks {
     public static ItemBlock ADVANCED_AMMO_PRESS_ITEM;
     public static ItemBlock PROFESSIONAL_AMMO_PRESS_ITEM;
     public static ItemBlock ELITE_AMMO_PRESS_ITEM;
+    public static ItemBlock ADVANCED_CHARGING_STATION_ITEM;
+    public static ItemBlock PROFESSIONAL_CHARGING_STATION_ITEM;
+    public static ItemBlock ELITE_CHARGING_STATION_ITEM;
+    public static ItemBlock ADVANCED_BLAST_FURNACE_ITEM;
+    public static ItemBlock PROFESSIONAL_BLAST_FURNACE_ITEM;
+    public static ItemBlock ELITE_BLAST_FURNACE_ITEM;
     public static ItemBlock DOOR_CHARGE_ITEM;
 
     public static void register() {
@@ -143,6 +155,30 @@ public class ModBlocks {
         ELITE_AMMO_PRESS = new BlockEliteAmmoPress();
         ELITE_AMMO_PRESS_ITEM = new ItemBlock(ELITE_AMMO_PRESS);
         ELITE_AMMO_PRESS_ITEM.setRegistryName(ELITE_AMMO_PRESS.getRegistryName());
+
+        ADVANCED_CHARGING_STATION = new BlockAdvancedChargingStation();
+        ADVANCED_CHARGING_STATION_ITEM = new ItemBlock(ADVANCED_CHARGING_STATION);
+        ADVANCED_CHARGING_STATION_ITEM.setRegistryName(ADVANCED_CHARGING_STATION.getRegistryName());
+
+        PROFESSIONAL_CHARGING_STATION = new BlockProfessionalChargingStation();
+        PROFESSIONAL_CHARGING_STATION_ITEM = new ItemBlock(PROFESSIONAL_CHARGING_STATION);
+        PROFESSIONAL_CHARGING_STATION_ITEM.setRegistryName(PROFESSIONAL_CHARGING_STATION.getRegistryName());
+
+        ELITE_CHARGING_STATION = new BlockEliteChargingStation();
+        ELITE_CHARGING_STATION_ITEM = new ItemBlock(ELITE_CHARGING_STATION);
+        ELITE_CHARGING_STATION_ITEM.setRegistryName(ELITE_CHARGING_STATION.getRegistryName());
+
+        ADVANCED_BLAST_FURNACE = new BlockAdvancedBlastFurnace();
+        ADVANCED_BLAST_FURNACE_ITEM = new ItemBlock(ADVANCED_BLAST_FURNACE);
+        ADVANCED_BLAST_FURNACE_ITEM.setRegistryName(ADVANCED_BLAST_FURNACE.getRegistryName());
+
+        PROFESSIONAL_BLAST_FURNACE = new BlockProfessionalBlastFurnace();
+        PROFESSIONAL_BLAST_FURNACE_ITEM = new ItemBlock(PROFESSIONAL_BLAST_FURNACE);
+        PROFESSIONAL_BLAST_FURNACE_ITEM.setRegistryName(PROFESSIONAL_BLAST_FURNACE.getRegistryName());
+
+        ELITE_BLAST_FURNACE = new BlockEliteBlastFurnace();
+        ELITE_BLAST_FURNACE_ITEM = new ItemBlock(ELITE_BLAST_FURNACE);
+        ELITE_BLAST_FURNACE_ITEM.setRegistryName(ELITE_BLAST_FURNACE.getRegistryName());
 
         // Breaching charge for doors; works like Techguns' Mining Charge for now.
         DOOR_CHARGE = new com.TGaddon.techgunsexpanded.explosives.BlockDoorCharge();

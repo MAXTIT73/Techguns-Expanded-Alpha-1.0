@@ -49,6 +49,12 @@ public final class RegistryHandler {
         event.getRegistry().register(ModBlocks.ADVANCED_AMMO_PRESS);
         event.getRegistry().register(ModBlocks.PROFESSIONAL_AMMO_PRESS);
         event.getRegistry().register(ModBlocks.ELITE_AMMO_PRESS);
+        event.getRegistry().register(ModBlocks.ADVANCED_CHARGING_STATION);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_CHARGING_STATION);
+        event.getRegistry().register(ModBlocks.ELITE_CHARGING_STATION);
+        event.getRegistry().register(ModBlocks.ADVANCED_BLAST_FURNACE);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_BLAST_FURNACE);
+        event.getRegistry().register(ModBlocks.ELITE_BLAST_FURNACE);
         event.getRegistry().register(ModBlocks.DOOR_CHARGE);
     }
 
@@ -102,6 +108,12 @@ public final class RegistryHandler {
         event.getRegistry().register(ModBlocks.ADVANCED_AMMO_PRESS_ITEM);
         event.getRegistry().register(ModBlocks.PROFESSIONAL_AMMO_PRESS_ITEM);
         event.getRegistry().register(ModBlocks.ELITE_AMMO_PRESS_ITEM);
+        event.getRegistry().register(ModBlocks.ADVANCED_CHARGING_STATION_ITEM);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_CHARGING_STATION_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_CHARGING_STATION_ITEM);
+        event.getRegistry().register(ModBlocks.ADVANCED_BLAST_FURNACE_ITEM);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_BLAST_FURNACE_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_BLAST_FURNACE_ITEM);
         event.getRegistry().register(ModBlocks.DOOR_CHARGE_ITEM);
     }
 

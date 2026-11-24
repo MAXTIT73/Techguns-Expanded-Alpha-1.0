@@ -4,7 +4,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraftforge.oredict.OreDictionary;
 import techguns.TGItems;
 import techguns.tileentities.BasicMachineTileEnt;
 import techguns.tileentities.operation.ItemStackHandlerPlus;
@@ -132,7 +131,10 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
             if (line.operation != null) {
                 line.tick();
             } else {
-                idleLine = true;
+                line.idleTick();
+                if (line.operation == null) {
+                    idleLine = true;
+                }
             }
         }
         // As Techguns' machines: look for a new recipe when the inventory changed.
@@ -201,7 +203,10 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
         for (Line line : this.lines) {
             for (int slot = line.firstSlot; slot < line.slotOut; slot++) {
                 ItemStack in = this.inventory.getStackInSlot(slot);
-                if (!in.isEmpty() && OreDictionary.itemMatches(in, item, true)) {
+                // Only where the item still fits (not onto a full stack or a
+                // stack of something unstackable, such as a battery).
+                if (!in.isEmpty() && in.getCount() < in.getMaxStackSize()
+                        && net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(in, item)) {
                     return slot;
                 }
             }
@@ -292,17 +297,31 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
 
         /** Starts an operation (inputs already taken) with this machine's line time. */
         protected void start(MachineOperation operation) {
+            this.start(operation, lineTime());
+        }
+
+        /** Starts an operation (inputs already taken) that takes totaltime ticks. */
+        protected void start(MachineOperation operation, int totaltime) {
             this.progress = 0;
-            this.totaltime = lineTime();
+            this.totaltime = Math.max(1, totaltime);
             this.operation = operation;
             if (!world.isRemote) {
                 needUpdate();
             }
         }
 
+        /** Each tick while this line has no operation (e.g. the Charging Station charging a battery). */
+        protected void idleTick() {
+        }
+
+        /** Power one tick of this line's operation takes: the machine's, per stacked operation. */
+        protected int powerForTick() {
+            return powerPerTick * this.operation.getStackMultiplier();
+        }
+
         /** BasicMachineTileEnt.update for one operation. */
         void tick() {
-            if (!consumePower(powerPerTick * this.operation.getStackMultiplier())) {
+            if (!consumePower(this.powerForTick())) {
                 return;
             }
             this.progress++;

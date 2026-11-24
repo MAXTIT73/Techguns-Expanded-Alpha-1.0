@@ -123,6 +123,24 @@ public class TechgunsExpanded
         GameRegistry.registerTileEntity(
                 com.TGaddon.techgunsexpanded.init.TileEntityEliteAmmoPress.class,
                 new ResourceLocation(MODID, "elite_ammo_press"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityAdvancedChargingStation.class,
+                new ResourceLocation(MODID, "advanced_charging_station"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityProfessionalChargingStation.class,
+                new ResourceLocation(MODID, "professional_charging_station"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityEliteChargingStation.class,
+                new ResourceLocation(MODID, "elite_charging_station"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityAdvancedBlastFurnace.class,
+                new ResourceLocation(MODID, "advanced_blast_furnace"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityProfessionalBlastFurnace.class,
+                new ResourceLocation(MODID, "professional_blast_furnace"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityEliteBlastFurnace.class,
+                new ResourceLocation(MODID, "elite_blast_furnace"));
         GameRegistry.registerTileEntity(com.TGaddon.techgunsexpanded.explosives.TileDoorCharge.class,
                 new ResourceLocation(MODID, "door_charge"));
         NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandler());

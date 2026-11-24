@@ -1,0 +1,14 @@
+{
+    "forge_marker": 1,
+    "defaults": {
+        "model": "techguns_expanded:elite_charging_station.obj",
+        "custom": { "flip-v": true }
+    },
+    "variants": {
+        "facing=north": [{ "transform": "forge:default-block" }],
+        "facing=south": [{ "y": 180 }],
+        "facing=west": [{ "y": 270 }],
+        "facing=east": [{ "y": 90 }],
+        "inventory": [{ "transform": "forge:default-block" }]
+    }
+}
