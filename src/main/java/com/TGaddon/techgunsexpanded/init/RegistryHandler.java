@@ -617,6 +617,67 @@ public final class RegistryHandler {
                 'M', new ItemStack(itemShared, 1, 57)   // Mechanical Parts (Iron)
             );
         }
+
+        // ---- Multi-line machines (v1.3) ----
+        // Techguns' machine blocks: techguns:basicmachine (Ammo Press = meta 0,
+        // Metal Press = meta 1).
+        Item basicMachine = Item.REGISTRY.getObject(new ResourceLocation("techguns", "basicmachine"));
+
+        // Advanced Ammo Press:
+        //   [Steel Ingot]  [Lead Ingot]              [Steel Ingot]
+        //   [Bronze Ingot] [Ammo Press]              [Bronze Ingot]
+        //   [Steel Ingot]  [Mechanical Parts (Iron)] [Steel Ingot]
+        if (basicMachine != null) {
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_ammo_press"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_AMMO_PRESS_ITEM),
+                "SLS",
+                "BAB",
+                "SMS",
+                'S', new ItemStack(itemShared, 1, 83),   // Steel Ingot
+                'L', new ItemStack(itemShared, 1, 82),   // Lead Ingot
+                'B', new ItemStack(itemShared, 1, 81),   // Bronze Ingot
+                'A', new ItemStack(basicMachine, 1, 0),  // Ammo Press
+                'M', new ItemStack(itemShared, 1, 57)    // Mechanical Parts (Iron)
+            );
+
+            // Professional Ammo Press:
+            //   [Obsidian Steel Ingot] [Steel Ingot]                  [Obsidian Steel Ingot]
+            //   [Bronze Ingot]         [Advanced Ammo Press]          [Bronze Ingot]
+            //   [Obsidian Steel Ingot] [Mechanical Parts (Hardened)]  [Obsidian Steel Ingot]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "professional_ammo_press"),
+                null,
+                new ItemStack(ModBlocks.PROFESSIONAL_AMMO_PRESS_ITEM),
+                "OSO",
+                "BAB",
+                "OMO",
+                'O', new ItemStack(itemShared, 1, 84),   // Obsidian Steel Ingot
+                'S', new ItemStack(itemShared, 1, 83),   // Steel Ingot
+                'B', new ItemStack(itemShared, 1, 81),   // Bronze Ingot
+                'A', new ItemStack(ModBlocks.ADVANCED_AMMO_PRESS_ITEM),  // Advanced Ammo Press
+                'M', new ItemStack(itemShared, 1, 58)    // Mechanical Parts (Hardened)
+            );
+
+            // Elite Ammo Press:
+            //   [Carbon Plate]  [Obsidian Steel Ingot]       [Carbon Plate]
+            //   [Bronze Ingot]  [Professional Ammo Press]    [Bronze Ingot]
+            //   [Carbon Plate]  [Mechanical Parts (Carbon)]  [Carbon Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "elite_ammo_press"),
+                null,
+                new ItemStack(ModBlocks.ELITE_AMMO_PRESS_ITEM),
+                "COC",
+                "BAB",
+                "CMC",
+                'C', new ItemStack(itemShared, 1, 53),   // Carbon Plate
+                'O', new ItemStack(itemShared, 1, 84),   // Obsidian Steel Ingot
+                'B', new ItemStack(itemShared, 1, 81),   // Bronze Ingot
+                'A', new ItemStack(ModBlocks.PROFESSIONAL_AMMO_PRESS_ITEM),  // Professional Ammo Press
+                'M', new ItemStack(itemShared, 1, 59)    // Mechanical Parts (Carbon)
+            );
+        }
     }
 
     /**

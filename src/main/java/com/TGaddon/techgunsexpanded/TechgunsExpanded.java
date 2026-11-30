@@ -433,7 +433,10 @@ public class TechgunsExpanded
                 wireEngine,     3,
                 powderFairing,  1,
                 plateCarbonHV,  1,
-                new ItemStack(ModRockets.AMMO_HP_HV), 8
+                // The stack's own count is what JEI shows (Techguns' FabricatorRecipe
+                // lists outputItem as it is); the 8 after it is what the Fabricator
+                // actually makes. Both 8, so JEI shows the real result.
+                new ItemStack(ModRockets.AMMO_HP_HV, 8), 8
             );
         }
 
