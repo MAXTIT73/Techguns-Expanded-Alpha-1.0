@@ -677,6 +677,115 @@ public final class RegistryHandler {
                 'A', new ItemStack(ModBlocks.PROFESSIONAL_AMMO_PRESS_ITEM),  // Professional Ammo Press
                 'M', new ItemStack(itemShared, 1, 59)    // Mechanical Parts (Carbon)
             );
+
+            // Advanced Metal Press:
+            //   [Steel Ingot]  [Steel Plate]              [Steel Ingot]
+            //   [Steel Ingot]  [Metal Press]              [Steel Ingot]
+            //   [Steel Ingot]  [Mechanical Parts (Iron)]  [Steel Ingot]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_metal_press"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_METAL_PRESS_ITEM),
+                "SPS",
+                "SAS",
+                "SMS",
+                'S', new ItemStack(itemShared, 1, 83),   // Steel Ingot
+                'P', new ItemStack(itemShared, 1, 50),   // Steel Plate
+                'A', new ItemStack(basicMachine, 1, 1),  // Metal Press
+                'M', new ItemStack(itemShared, 1, 57)    // Mechanical Parts (Iron)
+            );
+
+            // Professional Metal Press:
+            //   [Obsidian Steel Ingot] [Obsidian Steel Plate]         [Obsidian Steel Ingot]
+            //   [Obsidian Steel Ingot] [Advanced Metal Press]         [Obsidian Steel Ingot]
+            //   [Obsidian Steel Ingot] [Mechanical Parts (Hardened)]  [Obsidian Steel Ingot]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "professional_metal_press"),
+                null,
+                new ItemStack(ModBlocks.PROFESSIONAL_METAL_PRESS_ITEM),
+                "OPO",
+                "OAO",
+                "OMO",
+                'O', new ItemStack(itemShared, 1, 84),   // Obsidian Steel Ingot
+                'P', new ItemStack(itemShared, 1, 51),   // Obsidian Steel Plate
+                'A', new ItemStack(ModBlocks.ADVANCED_METAL_PRESS_ITEM),  // Advanced Metal Press
+                'M', new ItemStack(itemShared, 1, 58)    // Mechanical Parts (Hardened)
+            );
+
+            // Elite Metal Press:
+            //   [Carbon Plate] [Obsidian Steel Plate]       [Carbon Plate]
+            //   [Carbon Plate] [Professional Metal Press]   [Carbon Plate]
+            //   [Carbon Plate] [Mechanical Parts (Carbon)]  [Carbon Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "elite_metal_press"),
+                null,
+                new ItemStack(ModBlocks.ELITE_METAL_PRESS_ITEM),
+                "CPC",
+                "CAC",
+                "CMC",
+                'C', new ItemStack(itemShared, 1, 53),   // Carbon Plate
+                'P', new ItemStack(itemShared, 1, 51),   // Obsidian Steel Plate
+                'A', new ItemStack(ModBlocks.PROFESSIONAL_METAL_PRESS_ITEM),  // Professional Metal Press
+                'M', new ItemStack(itemShared, 1, 59)    // Mechanical Parts (Carbon)
+            );
+        }
+
+        // Techguns' simple machines: techguns:simplemachine. The item's meta
+        // is the block's default state (facing north, << 2) with the machine
+        // type: Charging Station = 10, Blast Furnace = 11.
+        Item simpleMachine = Item.REGISTRY.getObject(new ResourceLocation("techguns", "simplemachine"));
+
+        if (simpleMachine != null) {
+            // Advanced Charging Station:
+            //   [Gold Wire]        [Steel Plate] [Gold Wire]
+            //   [Charging Station] [Coil]        [Charging Station]
+            //   [Gold Wire]        [Steel Plate] [Gold Wire]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_charging_station"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_CHARGING_STATION_ITEM),
+                "GPG",
+                "CKC",
+                "GPG",
+                'G', new ItemStack(itemShared, 1, 63),     // Gold Wire
+                'P', new ItemStack(itemShared, 1, 50),     // Steel Plate
+                'C', new ItemStack(simpleMachine, 1, 10),  // Charging Station
+                'K', new ItemStack(itemShared, 1, 68)      // Coil
+            );
+
+            // Professional Charging Station:
+            //   [Gold Wire]                 [Obsidian Steel Plate] [Gold Wire]
+            //   [Advanced Charging Station] [Cybernetic Parts]     [Advanced Charging Station]
+            //   [Gold Wire]                 [Obsidian Steel Plate] [Gold Wire]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "professional_charging_station"),
+                null,
+                new ItemStack(ModBlocks.PROFESSIONAL_CHARGING_STATION_ITEM),
+                "GPG",
+                "CKC",
+                "GPG",
+                'G', new ItemStack(itemShared, 1, 63),     // Gold Wire
+                'P', new ItemStack(itemShared, 1, 51),     // Obsidian Steel Plate
+                'C', new ItemStack(ModBlocks.ADVANCED_CHARGING_STATION_ITEM),  // Advanced Charging Station
+                'K', new ItemStack(itemShared, 1, 69)      // Cybernetic Parts
+            );
+
+            // Elite Charging Station:
+            //   [Diamond Wire]                  [Carbon Plate]              [Diamond Wire]
+            //   [Professional Charging Station] [Advanced Cybernetic Parts] [Professional Charging Station]
+            //   [Diamond Wire]                  [Carbon Plate]              [Diamond Wire]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "elite_charging_station"),
+                null,
+                new ItemStack(ModBlocks.ELITE_CHARGING_STATION_ITEM),
+                "WPW",
+                "CKC",
+                "WPW",
+                'W', new ItemStack(ModItems.DIAMOND_WIRE),               // Diamond Wire
+                'P', new ItemStack(itemShared, 1, 53),                   // Carbon Plate
+                'C', new ItemStack(ModBlocks.PROFESSIONAL_CHARGING_STATION_ITEM),  // Professional Charging Station
+                'K', new ItemStack(ModItems.ADVANCED_CYBERNETIC_PARTS)   // Advanced Cybernetic Parts
+            );
         }
     }
 
