@@ -196,8 +196,9 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
 
     /**
      * The slot a shift-clicked item goes to, or -1: an input slot already
-     * holding that item first, then an empty input slot that takes it (lines in
-     * order), then the upgrade slot.
+     * holding that item first, then an empty input slot that takes it and fits
+     * a recipe with the line's other inputs, then any empty input slot that
+     * takes it (lines in order), then the upgrade slot.
      */
     public int getValidSlotForItemInMachine(ItemStack item) {
         for (Line line : this.lines) {
@@ -207,6 +208,16 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
                 // stack of something unstackable, such as a battery).
                 if (!in.isEmpty() && in.getCount() < in.getMaxStackSize()
                         && net.minecraftforge.items.ItemHandlerHelper.canItemStacksStack(in, item)) {
+                    return slot;
+                }
+            }
+        }
+        // An empty slot where the item fits a recipe with the line's other inputs
+        // (only machines whose items may go in several slots care: Fabricator).
+        for (Line line : this.lines) {
+            for (int slot = line.firstSlot; slot < line.slotOut; slot++) {
+                if (this.inventory.getStackInSlot(slot).isEmpty() && line.isItemValid(slot, item)
+                        && line.fitsRecipe(slot, item)) {
                     return slot;
                 }
             }
@@ -279,6 +290,11 @@ public abstract class TileEntityMultiLineMachine extends BasicMachineTileEnt {
 
         /** Whether an item may go into one of this line's input slots. */
         protected abstract boolean isItemValid(int slot, ItemStack item);
+
+        /** For shift-click: the item, in this slot, fits a recipe with the line's other inputs (default: yes). */
+        protected boolean fitsRecipe(int slot, ItemStack item) {
+            return true;
+        }
 
         /** The machine's work sounds, from progress and totaltime. */
         protected abstract void playSound();

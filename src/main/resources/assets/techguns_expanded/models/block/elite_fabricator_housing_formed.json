@@ -1,0 +1,6 @@
+{
+    "parent": "block/block",
+    "textures": {
+        "particle": "techguns_expanded:blocks/elite_fabricator_housing"
+    }
+}

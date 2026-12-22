@@ -26,7 +26,7 @@ public class BlockMultiLineFacingMachine extends BlockMultiLineMachine {
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
 
     public BlockMultiLineFacingMachine(String name,
-                                       java.util.function.Supplier<? extends TileEntityMultiLineMachine> tile,
+                                       java.util.function.Supplier<? extends techguns.tileentities.BasicOwnedTileEnt> tile,
                                        int guiId) {
         super(name, tile, guiId);
         this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));

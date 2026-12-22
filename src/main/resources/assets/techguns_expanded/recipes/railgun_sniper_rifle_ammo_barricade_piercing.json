@@ -1,0 +1,14 @@
+{
+  "result": {
+    "item": "techguns_expanded:railgun_sniper_rifle"
+  },
+  "ingredients": [
+    {
+      "item": "techguns_expanded:railgun_sniper_rifle"
+    },
+    {
+      "item": "techguns_expanded:barricade_piercing_ammo"
+    }
+  ],
+  "type": "techguns:ammo_change_crafting"
+}

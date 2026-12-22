@@ -55,7 +55,25 @@ public final class RegistryHandler {
         event.getRegistry().register(ModBlocks.ADVANCED_BLAST_FURNACE);
         event.getRegistry().register(ModBlocks.PROFESSIONAL_BLAST_FURNACE);
         event.getRegistry().register(ModBlocks.ELITE_BLAST_FURNACE);
+        event.getRegistry().register(ModBlocks.ADVANCED_GRINDER);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_GRINDER);
+        event.getRegistry().register(ModBlocks.ELITE_GRINDER);
+        event.getRegistry().register(ModBlocks.ADVANCED_FABRICATOR_CONTROLLER);
+        event.getRegistry().register(ModBlocks.ADVANCED_FABRICATOR_HOUSING);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_FABRICATOR_CONTROLLER);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING);
+        event.getRegistry().register(ModBlocks.ELITE_FABRICATOR_CONTROLLER);
+        event.getRegistry().register(ModBlocks.ELITE_FABRICATOR_HOUSING);
+        event.getRegistry().register(ModBlocks.UPGRADE_BENCH);
+        event.getRegistry().register(ModBlocks.ELITE_UPGRADE_BENCH);
         event.getRegistry().register(ModBlocks.DOOR_CHARGE);
+    }
+
+    /** Enchantments: the HUD Targeting System armor upgrade. */
+    @SubscribeEvent
+    public static void onEnchantmentRegister(RegistryEvent.Register<net.minecraft.enchantment.Enchantment> event) {
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.hud.HudTargeting.HUD_TARGETING);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.PREDICTIVE_TARGETING);
     }
 
     @SubscribeEvent
@@ -65,6 +83,9 @@ public final class RegistryHandler {
         event.getRegistry().register(ModItems.DIAMOND_WIRE);
         event.getRegistry().register(ModItems.TITANIUM_SUPERWIRE);
         event.getRegistry().register(ModItems.COOLING_LIQUID_BOTTLE);
+        event.getRegistry().register(ModItems.PLASMA_EMITTER);
+        event.getRegistry().register(ModItems.RAILGUN_SNIPER_BARREL);
+        event.getRegistry().register(ModItems.PLASMA_HARDENED_LASER_BARREL);
         event.getRegistry().register(ModItems.ANODA_SUPERWIRE);
         event.getRegistry().register(ModItems.ULTRATANIUM_INGOT);
         event.getRegistry().register(ModItems.THUMB_TUNGSTEN_ORE);
@@ -83,6 +104,13 @@ public final class RegistryHandler {
         event.getRegistry().register(com.TGaddon.techgunsexpanded.rockets.ModRockets.AMMO_HP_HV);
         event.getRegistry().register(com.TGaddon.techgunsexpanded.equipment.ModEquipment.ANTIGRAV_JETPACK);
         event.getRegistry().register(com.TGaddon.techgunsexpanded.tools.ModTools.LASER_DRILL);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BLASTER_RIFLE_MK2);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.weapons.ModWeapons.RAILGUN_SNIPER_RIFLE);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BARRICADE_PIERCING_AMMO);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.weapons.ModWeapons.HOMING_RAILGUN_AMMO);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.weapons.ModWeapons.ANTIMATTER_RAILGUN_BULLET);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.hud.HudTargeting.ITEM);
+        event.getRegistry().register(com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.ITEM);
         event.getRegistry().register(com.TGaddon.techgunsexpanded.tools.ModTools.SILK_TOUCH_UPGRADE);
         event.getRegistry().register(com.TGaddon.techgunsexpanded.tools.ModTools.MAGNET_UPGRADE);
         event.getRegistry().register(com.TGaddon.techgunsexpanded.tools.ModTools.AUTO_SMELTING_UPGRADE);
@@ -114,6 +142,17 @@ public final class RegistryHandler {
         event.getRegistry().register(ModBlocks.ADVANCED_BLAST_FURNACE_ITEM);
         event.getRegistry().register(ModBlocks.PROFESSIONAL_BLAST_FURNACE_ITEM);
         event.getRegistry().register(ModBlocks.ELITE_BLAST_FURNACE_ITEM);
+        event.getRegistry().register(ModBlocks.ADVANCED_GRINDER_ITEM);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_GRINDER_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_GRINDER_ITEM);
+        event.getRegistry().register(ModBlocks.ADVANCED_FABRICATOR_CONTROLLER_ITEM);
+        event.getRegistry().register(ModBlocks.ADVANCED_FABRICATOR_HOUSING_ITEM);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_FABRICATOR_CONTROLLER_ITEM);
+        event.getRegistry().register(ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_FABRICATOR_CONTROLLER_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_FABRICATOR_HOUSING_ITEM);
+        event.getRegistry().register(ModBlocks.UPGRADE_BENCH_ITEM);
+        event.getRegistry().register(ModBlocks.ELITE_UPGRADE_BENCH_ITEM);
         event.getRegistry().register(ModBlocks.DOOR_CHARGE_ITEM);
     }
 
@@ -787,6 +826,236 @@ public final class RegistryHandler {
                 'K', new ItemStack(ModItems.ADVANCED_CYBERNETIC_PARTS)   // Advanced Cybernetic Parts
             );
         }
+
+        // Reinforced Concrete: techguns:concrete, meta 0.
+        Item concrete = Item.REGISTRY.getObject(new ResourceLocation("techguns", "concrete"));
+
+        if (simpleMachine != null && concrete != null) {
+            // Advanced Blast Furnace:
+            //   [Steel Plate]         [Mechanical Parts (Iron)] [Steel Plate]
+            //   [Steel Plate]         [Blast Furnace]           [Steel Plate]
+            //   [Reinforced Concrete] [Block of Gold]           [Reinforced Concrete]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_blast_furnace"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_BLAST_FURNACE_ITEM),
+                "PMP",
+                "PFP",
+                "RGR",
+                'P', new ItemStack(itemShared, 1, 50),     // Steel Plate
+                'M', new ItemStack(itemShared, 1, 57),     // Mechanical Parts (Iron)
+                'F', new ItemStack(simpleMachine, 1, 11),  // Blast Furnace
+                'R', new ItemStack(concrete, 1, 0),        // Reinforced Concrete
+                'G', new ItemStack(net.minecraft.init.Blocks.GOLD_BLOCK)  // Block of Gold
+            );
+        }
+
+        // Nether Metal (Plate): techguns:nethermetal, meta 0.
+        Item netherMetal = Item.REGISTRY.getObject(new ResourceLocation("techguns", "nethermetal"));
+
+        if (netherMetal != null) {
+            // Professional Blast Furnace:
+            //   [Obsidian Steel Plate] [Mechanical Parts (Hardened)] [Obsidian Steel Plate]
+            //   [Obsidian Steel Plate] [Advanced Blast Furnace]       [Obsidian Steel Plate]
+            //   [Nether Metal (Plate)] [Block of Gold]                [Nether Metal (Plate)]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "professional_blast_furnace"),
+                null,
+                new ItemStack(ModBlocks.PROFESSIONAL_BLAST_FURNACE_ITEM),
+                "PMP",
+                "PFP",
+                "NGN",
+                'P', new ItemStack(itemShared, 1, 51),     // Obsidian Steel Plate
+                'M', new ItemStack(itemShared, 1, 58),     // Mechanical Parts (Hardened)
+                'F', new ItemStack(ModBlocks.ADVANCED_BLAST_FURNACE_ITEM),  // Advanced Blast Furnace
+                'N', new ItemStack(netherMetal, 1, 0),     // Nether Metal (Plate)
+                'G', new ItemStack(net.minecraft.init.Blocks.GOLD_BLOCK)  // Block of Gold
+            );
+        }
+
+        // Elite Blast Furnace:
+        //   [Carbon Plate] [Mechanical Parts (Carbon)]   [Carbon Plate]
+        //   [Carbon Plate] [Professional Blast Furnace]  [Carbon Plate]
+        //   [Obsidian]     [Block of Diamond]            [Obsidian]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "elite_blast_furnace"),
+            null,
+            new ItemStack(ModBlocks.ELITE_BLAST_FURNACE_ITEM),
+            "CMC",
+            "CFC",
+            "ODO",
+            'C', new ItemStack(itemShared, 1, 53),     // Carbon Plate
+            'M', new ItemStack(itemShared, 1, 59),     // Mechanical Parts (Carbon)
+            'F', new ItemStack(ModBlocks.PROFESSIONAL_BLAST_FURNACE_ITEM),  // Professional Blast Furnace
+            'O', new ItemStack(net.minecraft.init.Blocks.OBSIDIAN),       // Obsidian
+            'D', new ItemStack(net.minecraft.init.Blocks.DIAMOND_BLOCK)   // Block of Diamond
+        );
+
+        // Techguns' Grinder: techguns:simplemachine2, item meta 8.
+        Item simpleMachine2 = Item.REGISTRY.getObject(new ResourceLocation("techguns", "simplemachine2"));
+
+        if (simpleMachine2 != null) {
+            // Advanced Grinder:
+            //   [Steel Plate]             [Mechanical Parts (Iron)] [Steel Plate]
+            //   [Mechanical Parts (Iron)] [Grinder]                 [Mechanical Parts (Iron)]
+            //   [Steel Plate]             [Copper Wire]             [Steel Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_grinder"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_GRINDER_ITEM),
+                "PMP",
+                "MGM",
+                "PWP",
+                'P', new ItemStack(itemShared, 1, 50),     // Steel Plate
+                'M', new ItemStack(itemShared, 1, 57),     // Mechanical Parts (Iron)
+                'G', new ItemStack(simpleMachine2, 1, 8),  // Grinder
+                'W', new ItemStack(itemShared, 1, 62)      // Copper Wire
+            );
+        }
+
+        // Professional Grinder:
+        //   [Obsidian Steel Plate]        [Mechanical Parts (Hardened)] [Obsidian Steel Plate]
+        //   [Mechanical Parts (Hardened)] [Advanced Grinder]            [Mechanical Parts (Hardened)]
+        //   [Obsidian Steel Plate]        [Gold Wire]                   [Obsidian Steel Plate]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "professional_grinder"),
+            null,
+            new ItemStack(ModBlocks.PROFESSIONAL_GRINDER_ITEM),
+            "PMP",
+            "MGM",
+            "PWP",
+            'P', new ItemStack(itemShared, 1, 51),     // Obsidian Steel Plate
+            'M', new ItemStack(itemShared, 1, 58),     // Mechanical Parts (Hardened)
+            'G', new ItemStack(ModBlocks.ADVANCED_GRINDER_ITEM),  // Advanced Grinder
+            'W', new ItemStack(itemShared, 1, 63)      // Gold Wire
+        );
+
+        // Elite Grinder:
+        //   [Carbon Plate]              [Mechanical Parts (Carbon)] [Carbon Plate]
+        //   [Mechanical Parts (Carbon)] [Professional Grinder]      [Mechanical Parts (Carbon)]
+        //   [Carbon Plate]              [Diamond Wire]              [Carbon Plate]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "elite_grinder"),
+            null,
+            new ItemStack(ModBlocks.ELITE_GRINDER_ITEM),
+            "PMP",
+            "MGM",
+            "PWP",
+            'P', new ItemStack(itemShared, 1, 53),     // Carbon Plate
+            'M', new ItemStack(itemShared, 1, 59),     // Mechanical Parts (Carbon)
+            'G', new ItemStack(ModBlocks.PROFESSIONAL_GRINDER_ITEM),  // Professional Grinder
+            'W', new ItemStack(ModItems.DIAMOND_WIRE)  // Diamond Wire
+        );
+
+        // Techguns' multiblock parts: techguns:multiblockmachine (1 = Fabricator Glass).
+        Item multiBlockMachine = Item.REGISTRY.getObject(new ResourceLocation("techguns", "multiblockmachine"));
+
+        if (multiBlockMachine != null) {
+            // Advanced Fabricator Controller:
+            //   [Steel Plate]      [Fabricator Glass]            [Steel Plate]
+            //   [Cybernetic Parts] [Advanced Fabricator Housing] [Cybernetic Parts]
+            //   [Steel Plate]      [Fabricator Glass]            [Steel Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_fabricator_controller"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_FABRICATOR_CONTROLLER_ITEM),
+                "PGP",
+                "CHC",
+                "PGP",
+                'P', new ItemStack(itemShared, 1, 50),         // Steel Plate
+                'G', new ItemStack(multiBlockMachine, 1, 1),   // Fabricator Glass
+                'C', new ItemStack(itemShared, 1, 69),         // Cybernetic Parts
+                'H', new ItemStack(ModBlocks.ADVANCED_FABRICATOR_HOUSING_ITEM)  // Advanced Fabricator Housing
+            );
+
+            // Professional Fabricator Controller:
+            //   [Obsidian Steel Plate]      [Fabricator Glass]                [Obsidian Steel Plate]
+            //   [Advanced Cybernetic Parts] [Professional Fabricator Housing] [Advanced Cybernetic Parts]
+            //   [Obsidian Steel Plate]      [Fabricator Glass]                [Obsidian Steel Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "professional_fabricator_controller"),
+                null,
+                new ItemStack(ModBlocks.PROFESSIONAL_FABRICATOR_CONTROLLER_ITEM),
+                "PGP",
+                "AHA",
+                "PGP",
+                'P', new ItemStack(itemShared, 1, 51),         // Obsidian Steel Plate
+                'G', new ItemStack(multiBlockMachine, 1, 1),   // Fabricator Glass
+                'A', new ItemStack(ModItems.ADVANCED_CYBERNETIC_PARTS),  // Advanced Cybernetic Parts
+                'H', new ItemStack(ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING_ITEM)  // Professional Fabricator Housing
+            );
+
+            // Elite Fabricator Controller:
+            //   [Carbon Plate]           [Fabricator Glass]         [Carbon Plate]
+            //   [Elite Cybernetic Parts] [Elite Fabricator Housing] [Elite Cybernetic Parts]
+            //   [Carbon Plate]           [Fabricator Glass]         [Carbon Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "elite_fabricator_controller"),
+                null,
+                new ItemStack(ModBlocks.ELITE_FABRICATOR_CONTROLLER_ITEM),
+                "PGP",
+                "EHE",
+                "PGP",
+                'P', new ItemStack(itemShared, 1, 53),         // Carbon Plate
+                'G', new ItemStack(multiBlockMachine, 1, 1),   // Fabricator Glass
+                'E', new ItemStack(ModItems.ELITE_CYBERNETIC_PARTS),  // Elite Cybernetic Parts
+                'H', new ItemStack(ModBlocks.ELITE_FABRICATOR_HOUSING_ITEM)  // Elite Fabricator Housing
+            );
+
+            // Advanced Fabricator Housing (from Techguns' Fabricator Housing, techguns:multiblockmachine 0):
+            //   [Obsidian Steel Plate] [Mechanical Parts (Carbon)] [Obsidian Steel Plate]
+            //   [Cybernetic Parts]     [Fabricator Housing]        [Cybernetic Parts]
+            //   [Obsidian Steel Plate] [Elite Circuit Board]       [Obsidian Steel Plate]
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "advanced_fabricator_housing"),
+                null,
+                new ItemStack(ModBlocks.ADVANCED_FABRICATOR_HOUSING_ITEM),
+                "PMP",
+                "CHC",
+                "PEP",
+                'P', new ItemStack(itemShared, 1, 51),         // Obsidian Steel Plate
+                'M', new ItemStack(itemShared, 1, 59),         // Mechanical Parts (Carbon)
+                'C', new ItemStack(itemShared, 1, 69),         // Cybernetic Parts
+                'H', new ItemStack(multiBlockMachine, 1, 0),   // Fabricator Housing
+                'E', new ItemStack(itemShared, 1, 66)          // Elite Circuit Board
+            );
+        }
+
+        // Professional Fabricator Housing:
+        //   [Carbon Plate]              [Mechanical Parts (Titan)]    [Carbon Plate]
+        //   [Advanced Cybernetic Parts] [Advanced Fabricator Housing] [Advanced Cybernetic Parts]
+        //   [Carbon Plate]              [Cybernetic Parts]            [Carbon Plate]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "professional_fabricator_housing"),
+            null,
+            new ItemStack(ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING_ITEM),
+            "PMP",
+            "AHA",
+            "PCP",
+            'P', new ItemStack(itemShared, 1, 53),         // Carbon Plate
+            'M', new ItemStack(ModItems.MECHANICAL_PARTS_TITAN),        // Mechanical Parts (Titan)
+            'A', new ItemStack(ModItems.ADVANCED_CYBERNETIC_PARTS),     // Advanced Cybernetic Parts
+            'H', new ItemStack(ModBlocks.ADVANCED_FABRICATOR_HOUSING_ITEM),  // Advanced Fabricator Housing
+            'C', new ItemStack(itemShared, 1, 69)          // Cybernetic Parts
+        );
+
+        // Elite Fabricator Housing:
+        //   [Titanium Plate]         [Mechanical Parts (Tungsten Carbide)] [Titanium Plate]
+        //   [Elite Cybernetic Parts] [Professional Fabricator Housing]     [Elite Cybernetic Parts]
+        //   [Titanium Plate]         [Advanced Cybernetic Parts]           [Titanium Plate]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "elite_fabricator_housing"),
+            null,
+            new ItemStack(ModBlocks.ELITE_FABRICATOR_HOUSING_ITEM),
+            "PMP",
+            "EHE",
+            "PAP",
+            'P', new ItemStack(itemShared, 1, 54),         // Titanium Plate
+            'M', new ItemStack(ModItems.MECHANICAL_PARTS_TUNGSTEN_CARBIDE),  // Mechanical Parts (Tungsten Carbide)
+            'E', new ItemStack(ModItems.ELITE_CYBERNETIC_PARTS),        // Elite Cybernetic Parts
+            'H', new ItemStack(ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING_ITEM),  // Professional Fabricator Housing
+            'A', new ItemStack(ModItems.ADVANCED_CYBERNETIC_PARTS)      // Advanced Cybernetic Parts
+        );
     }
 
     /**
@@ -835,6 +1104,88 @@ public final class RegistryHandler {
             'P', new ItemStack(itemShared, 1, 43),   // Plastic Gun Stock
             'M', new ItemStack(itemShared, 1, 9)     // SMG Magazine
         );
+
+        // ===== v1.4 =====
+
+        // Plasma Emitter (#4387)
+        //   [Titanium Plate] [Elite Circuit Board]                [Titanium Plate]
+        //   [Carbon Plate]   [Reaction Chamber Heatray Focus]     [Carbon Plate]
+        //   [Titanium Plate] [Titanium Superwire]                 [Titanium Plate]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "plasma_emitter"),
+            null,
+            new ItemStack(ModItems.PLASMA_EMITTER),
+            "TET",
+            "CHC",
+            "TWT",
+            'T', new ItemStack(itemShared, 1, 54),   // Titanium Plate
+            'E', new ItemStack(itemShared, 1, 66),   // Elite Circuit Board
+            'C', new ItemStack(itemShared, 1, 53),   // Carbon Plate
+            'H', new ItemStack(itemShared, 1, 104),  // Reaction Chamber Heatray Focus
+            'W', ModItems.TITANIUM_SUPERWIRE         // Titanium Superwire
+        );
+
+        // HUD Targeting System (#4385)
+        //   [Carbon Plate]        [Advanced Cybernetic Parts] [Carbon Plate]
+        //   [Elite Circuit Board] [Tactical Mask]             [Elite Circuit Board]
+        //   [Carbon Plate]        [Elite Circuit Board]       [Carbon Plate]
+        // Tactical Mask: any charge (it is used up like durability).
+        Item tacticalMask = Item.REGISTRY.getObject(new ResourceLocation("techguns", "tacticalmask"));
+        if (tacticalMask != null) {
+            GameRegistry.addShapedRecipe(
+                new ResourceLocation(TechgunsExpanded.MODID, "hud_targeting_system"),
+                null,
+                new ItemStack(com.TGaddon.techgunsexpanded.hud.HudTargeting.ITEM),
+                "CAC",
+                "EME",
+                "CEC",
+                'C', new ItemStack(itemShared, 1, 53),   // Carbon Plate
+                'A', ModItems.ADVANCED_CYBERNETIC_PARTS, // Advanced Cybernetic Parts
+                'E', new ItemStack(itemShared, 1, 66),   // Elite Circuit Board
+                'M', new ItemStack(tacticalMask, 1, net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE) // Tactical Mask
+            );
+        }
+
+        // Railgun Sniper Rifle (#4384) - loaded, as Techguns' Gauss Rifle recipe with slugs + Energy Cell
+        //   [Diamond Block]         [Tungsten Carbide Plate] [Advanced Cybernetic Parts]
+        //   [Railgun Sniper Barrel] [Railgun Sniper Barrel]  [Titanium Receiver]
+        //   [Gauss Rifle Slugs]     [Energy Cell]            [Carbon Gun Stock]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "railgun_sniper_rifle"),
+            null,
+            new ItemStack(com.TGaddon.techgunsexpanded.weapons.ModWeapons.RAILGUN_SNIPER_RIFLE),
+            "DTA",
+            "BBR",
+            "SEK",
+            'D', new ItemStack(Blocks.DIAMOND_BLOCK),          // Diamond Block
+            'T', ModItems.TUNGSTEN_CARBIDE_PLATE,              // Tungsten Carbide Plate
+            'A', ModItems.ADVANCED_CYBERNETIC_PARTS,           // Advanced Cybernetic Parts
+            'B', ModItems.RAILGUN_SNIPER_BARREL,               // Railgun Sniper Barrel
+            'R', new ItemStack(itemShared, 1, 130),            // Titanium Receiver
+            'S', new ItemStack(itemShared, 1, 127),            // Gauss Rifle Slugs
+            'E', new ItemStack(itemShared, 1, 29),             // Energy Cell
+            'K', new ItemStack(itemShared, 1, 44)              // Carbon Gun Stock
+        );
+
+        // Blaster Rifle MK2 - loaded (Energy Cell); any Blaster Rifle accepted, charged or empty
+        //   [ ]                            [Tungsten Carbide Plate] [Advanced Cybernetic Parts]
+        //   [Plasma Hardened Laser Barrel] [Titanium Receiver]      [Carbon Gun Stock]
+        //   [ ]                            [Blaster Rifle]          [Energy Cell]
+        GameRegistry.addShapedRecipe(
+            new ResourceLocation(TechgunsExpanded.MODID, "blaster_rifle_mk2"),
+            null,
+            new ItemStack(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BLASTER_RIFLE_MK2),
+            " TA",
+            "LRK",
+            " GE",
+            'T', ModItems.TUNGSTEN_CARBIDE_PLATE,              // Tungsten Carbide Plate
+            'A', ModItems.ADVANCED_CYBERNETIC_PARTS,           // Advanced Cybernetic Parts
+            'L', ModItems.PLASMA_HARDENED_LASER_BARREL,        // Plasma Hardened Laser Barrel
+            'R', new ItemStack(itemShared, 1, 130),            // Titanium Receiver
+            'K', new ItemStack(itemShared, 1, 44),             // Carbon Gun Stock
+            'G', new ItemStack(techguns.TGuns.blasterrifle, 1, net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE), // Blaster Rifle
+            'E', new ItemStack(itemShared, 1, 29)              // Energy Cell
+        );
     }
 
     // 30000 тиков = 150 предметов за ведро (~2.3 стака), лава = 20000 тиков (~1.56 стака)
@@ -856,10 +1207,30 @@ public final class RegistryHandler {
         }
     }
 
+    /** Burn time of a bucket of oil (furnace, Fuel Generator). */
+    private static final int OIL_BUCKET_BURN_TIME = 30000;
+
+    /**
+     * A bucket of oil burns: ours, and a bucket of any other oil Techguns
+     * knows (Galacticraft's "oil" etc.) the same, unless its mod already gave
+     * it a burn time. Only a full bucket (1000 mB) that leaves its empty
+     * container behind - never a tank item, which would burn away whole.
+     */
     @SubscribeEvent
     public static void onFurnaceFuel(FurnaceFuelBurnTimeEvent event) {
-        if (event.getItemStack().getItem() == ModFluids.OIL_BUCKET) {
-            event.setBurnTime(30000);
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() == ModFluids.OIL_BUCKET) {
+            event.setBurnTime(OIL_BUCKET_BURN_TIME);
+            return;
+        }
+        if (event.getBurnTime() > 0 || stack.isEmpty()
+                || stack.getItem().getContainerItem(stack).isEmpty()) {
+            return;
+        }
+        net.minecraftforge.fluids.FluidStack fluid = net.minecraftforge.fluids.FluidUtil.getFluidContained(stack);
+        if (fluid != null && fluid.amount == net.minecraftforge.fluids.Fluid.BUCKET_VOLUME
+                && techguns.TGFluids.oils.contains(fluid.getFluid())) {
+            event.setBurnTime(OIL_BUCKET_BURN_TIME);
         }
     }
 

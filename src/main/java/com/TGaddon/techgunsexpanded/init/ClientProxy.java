@@ -73,6 +73,69 @@ public final class ClientProxy {
     /** The drill's purple impact effect, read by Techguns' own particle loader. */
     private static final String LASER_DRILL_FX_FILE = "/assets/techguns_expanded/particles/laser_drill_fx.txt";
 
+    /** Blaster Rifle MK2: blue copy of Techguns' blaster impact effect. */
+    private static final String BLASTER_MK2_FX_FILE = "/assets/techguns_expanded/particles/blaster_mk2_fx.txt";
+
+    /**
+     * Blaster Rifle MK2 muzzle flash: Techguns' muzzleFlashLaser with the blue
+     * copy of its texture (as LASER_DRILL_MUZZLE_FLASH).
+     */
+    private static final IScreenEffect BLASTER_MK2_MUZZLE_FLASH =
+            new ScreenEffect("textures/fx/laserflare02.png", 4, 4, 7, TGRenderHelper.RenderType.ADDITIVE) {
+                {
+                    this.fxTexture = new ResourceLocation(TechgunsExpanded.MODID, "textures/fx/blue_blaster_flare.png");
+                }
+            };
+
+    /** Railgun Sniper Rifle: red copies of the Gauss Rifle's effects. */
+    private static final String RAILGUN_FX_FILE = "/assets/techguns_expanded/particles/railgun_fx.txt";
+
+    /** Railgun muzzle flash: Techguns' muzzleFlashSonic (4x4, 16 frames, additive) with the red wave texture. */
+    private static final IScreenEffect RAILGUN_MUZZLE_FLASH =
+            new ScreenEffect("textures/fx/sonicwave4x4.png", 4, 4, 16, TGRenderHelper.RenderType.ADDITIVE) {
+                {
+                    this.fxTexture = new ResourceLocation(TechgunsExpanded.MODID, "textures/fx/railgun_sonicwave4x4.png");
+                }
+            };
+
+    /** Railgun scope: Techguns' techScope with the red copy of its texture. */
+    private static final IScreenEffect RAILGUN_SCOPE =
+            new ScreenEffect("textures/fx/techscope.png", 1, 1, 1, TGRenderHelper.RenderType.ALPHA) {
+                {
+                    this.fxTexture = new ResourceLocation(TechgunsExpanded.MODID, "textures/fx/railgun_scope.png");
+                }
+            }.setFlipAxis(false, true);
+
+    /**
+     * init (client): the Railgun Sniper Rifle's 3D model. It is the Gauss
+     * Rifle's OBJ model (Techguns' techguns:gaussrifle#inventory) baked with
+     * our skin, registered as Techguns registers TGuns.gaussrifle, value for
+     * value. Techguns does this in init too: the model has to be loaded by then.
+     */
+    public static void registerRailgunRenderer() {
+        ItemRenderHack.registerItemRenderer(com.TGaddon.techgunsexpanded.weapons.ModWeapons.RAILGUN_SNIPER_RIFLE,
+                new techguns.client.render.item.RenderGunBaseObj(
+                        new techguns.client.models.guns.ModelBaseBaked(
+                                new ResourceLocation(TechgunsExpanded.MODID, "textures/guns/railgun_sniper_rifle.png"),
+                                new ModelResourceLocation(new ResourceLocation("techguns", "gaussrifle"), "inventory")),
+                        1, -90F)
+                        .setBaseTranslation(0.6F, 0F, techguns.client.render.item.RenderItemBase.SCALE * 0.5F - 0.09F)
+                        .setBaseScale(0.9F)
+                        .setGUIScale(0.25F)
+                        .setMuzzleFx(RAILGUN_MUZZLE_FLASH, 0, 0.21F, -1.56F, 1.0F, 0)
+                        .setTransformTranslations(new float[][] {
+                                { 0F, 0.12F, -0.1F },   // first person
+                                { 0F, 0.05F, -0.17F },  // third person
+                                { 0F, 0.06F, 0.06F },   // GUI
+                                { 0F, 0F, 0F },         // ground
+                                { 0F, 0F, -0.05F }      // item frame
+                        })
+                        .setMuzzleFXPos3P(0.09F, -1.26F)
+                        .setRecoilAnim(GunAnimation.genericRecoil, 0.25F, 7.5F)
+                        .setScope(RAILGUN_SCOPE, 2.125F)
+                        .setScopeRecoilAnim(GunAnimation.scopeRecoil, 0.15F, 1.0F));
+    }
+
     @SubscribeEvent
     public static void onModelRegister(ModelRegistryEvent event) {
 
@@ -158,6 +221,71 @@ public final class ClientProxy {
                         .setMuzzleFXPos3P(0.11F, -0.83F)
                         .setRecoilAnim(GunAnimation.genericRecoil, 0.2F, 5.0F));
 
+        // Railgun Sniper Rifle: red slug, red effects; flat inventory model as
+        // the Gauss Rifle's (the 3D one: registerRailgunRenderer, in init).
+        RenderingRegistry.registerEntityRenderingHandler(com.TGaddon.techgunsexpanded.weapons.RailgunProjectile.class,
+                com.TGaddon.techgunsexpanded.weapons.RenderRailgunProjectile::new);
+        // Barricade Piercing slug: looks like the normal railgun slug.
+        RenderingRegistry.registerEntityRenderingHandler(com.TGaddon.techgunsexpanded.weapons.PiercingRailgunProjectile.class,
+                com.TGaddon.techgunsexpanded.weapons.RenderRailgunProjectile::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.TGaddon.techgunsexpanded.weapons.HomingRailgunProjectile.class,
+                com.TGaddon.techgunsexpanded.weapons.RenderRailgunProjectile::new);
+        try {
+            if (!TGFX.loadFXListFile(RAILGUN_FX_FILE)) {
+                LOGGER.warn("Could not load " + RAILGUN_FX_FILE);
+            }
+        } catch (RuntimeException e) {
+            LOGGER.error("Could not load " + RAILGUN_FX_FILE, e);
+        }
+        ModelLoader.setCustomModelResourceLocation(com.TGaddon.techgunsexpanded.weapons.ModWeapons.RAILGUN_SNIPER_RIFLE, 0,
+                new ModelResourceLocation(com.TGaddon.techgunsexpanded.weapons.ModWeapons.RAILGUN_SNIPER_RIFLE.getRegistryName(), "inventory"));
+        for (net.minecraft.item.Item ammo : new net.minecraft.item.Item[] {
+                com.TGaddon.techgunsexpanded.weapons.ModWeapons.BARRICADE_PIERCING_AMMO,
+                com.TGaddon.techgunsexpanded.weapons.ModWeapons.HOMING_RAILGUN_AMMO,
+                com.TGaddon.techgunsexpanded.weapons.ModWeapons.ANTIMATTER_RAILGUN_BULLET}) {
+            ModelLoader.setCustomModelResourceLocation(ammo, 0, new ModelResourceLocation(ammo.getRegistryName(), "inventory"));
+        }
+
+        // HUD Targeting System upgrade item.
+        ModelLoader.setCustomModelResourceLocation(com.TGaddon.techgunsexpanded.hud.HudTargeting.ITEM, 0,
+                new ModelResourceLocation(com.TGaddon.techgunsexpanded.hud.HudTargeting.ITEM.getRegistryName(), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.ITEM, 0,
+                new ModelResourceLocation(com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.ITEM.getRegistryName(), "inventory"));
+
+        // Blaster Rifle MK2: blue bolt, blue impact effect.
+        RenderingRegistry.registerEntityRenderingHandler(com.TGaddon.techgunsexpanded.weapons.BlueBlasterProjectile.class,
+                com.TGaddon.techgunsexpanded.weapons.RenderBlueBlasterProjectile::new);
+        try {
+            if (!TGFX.loadFXListFile(BLASTER_MK2_FX_FILE)) {
+                LOGGER.warn("Could not load " + BLASTER_MK2_FX_FILE);
+            }
+        } catch (RuntimeException e) {
+            LOGGER.error("Could not load " + BLASTER_MK2_FX_FILE, e);
+        }
+
+        // Blaster Rifle MK2: Techguns' registration of TGuns.blasterrifle, value
+        // for value (model, transforms, muzzle flash position, scope); the skin
+        // and the muzzle flash are blue.
+        ItemRenderHack.registerItemRenderer(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BLASTER_RIFLE_MK2,
+                new techguns.client.render.item.RenderGunBase(new techguns.client.models.guns.ModelBlasterRifle(), 1)
+                        .setBaseTranslation(techguns.client.render.item.RenderItemBase.SCALE * 0.5F, -0.1F, 0)
+                        .setBaseScale(0.9F)
+                        .setGUIScale(0.45F)
+                        .setMuzzleFx(BLASTER_MK2_MUZZLE_FLASH, 0, 0.24F, -0.93F, 0.75F, 0)
+                        .setRecoilAnim(GunAnimation.genericRecoil, 0.1F, 4.0F)
+                        .setTransformTranslations(new float[][] {
+                                { 0F, 0.11F, -0.20F },  // first person
+                                { 0F, 0.0F, -0.04F },   // third person
+                                { 0F, 0F, 0.03F },      // GUI
+                                { 0F, 0F, 0F },         // ground
+                                { 0F, 0F, -0.05F }      // item frame
+                        })
+                        .setMuzzleFXPos3P(0.09F, -0.57F)
+                        .setScope(techguns.client.render.fx.ScreenEffect.sniperScope)
+                        .setScopeRecoilAnim(GunAnimation.scopeRecoil, 0.05F, 1.0F));
+        ModelLoader.setCustomModelResourceLocation(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BLASTER_RIFLE_MK2, 0,
+                new ModelResourceLocation(com.TGaddon.techgunsexpanded.weapons.ModWeapons.BLASTER_RIFLE_MK2.getRegistryName(), "inventory"));
+
         ModelLoader.setCustomModelResourceLocation(ModTools.LASER_DRILL, 0,
                 new ModelResourceLocation(ModTools.LASER_DRILL.getRegistryName(), "inventory"));
         ModelLoader.setCustomModelResourceLocation(ModTools.SILK_TOUCH_UPGRADE, 0,
@@ -213,6 +341,12 @@ public final class ClientProxy {
                 ModItems.TITANIUM_SUPERWIRE, 0,
                 new ModelResourceLocation(ModItems.TITANIUM_SUPERWIRE.getRegistryName(), "inventory")
         );
+
+        for (net.minecraft.item.Item item : new net.minecraft.item.Item[] {ModItems.PLASMA_EMITTER,
+                ModItems.RAILGUN_SNIPER_BARREL, ModItems.PLASMA_HARDENED_LASER_BARREL}) {
+            ModelLoader.setCustomModelResourceLocation(item, 0,
+                    new ModelResourceLocation(item.getRegistryName(), "inventory"));
+        }
 
         ModelLoader.setCustomModelResourceLocation(
                 ModItems.COOLING_LIQUID_BOTTLE, 0,
@@ -380,6 +514,46 @@ public final class ClientProxy {
         registerBlastFurnace(ModBlocks.ADVANCED_BLAST_FURNACE, TileEntityAdvancedBlastFurnace.class);
         registerBlastFurnace(ModBlocks.PROFESSIONAL_BLAST_FURNACE, TileEntityProfessionalBlastFurnace.class);
         registerBlastFurnace(ModBlocks.ELITE_BLAST_FURNACE, TileEntityEliteBlastFurnace.class);
+
+        // Tiered Grinders: block models (Techguns' Grinder model with the
+        // tier's textures), plus the turning rolls and the item being ground.
+        registerGrinder(ModBlocks.ADVANCED_GRINDER, TileEntityAdvancedGrinder.class);
+        registerGrinder(ModBlocks.PROFESSIONAL_GRINDER, TileEntityProfessionalGrinder.class);
+        registerGrinder(ModBlocks.ELITE_GRINDER, TileEntityEliteGrinder.class);
+
+        // Tiered Fabricators: controller and housing are plain block models
+        // (invisible when formed); the controller's renderer draws the formed
+        // machine with the tier's texture.
+        registerFabricator(ModBlocks.ADVANCED_FABRICATOR_CONTROLLER, ModBlocks.ADVANCED_FABRICATOR_HOUSING,
+                TileEntityAdvancedFabricator.class, "advanced_fabricator");
+        registerFabricator(ModBlocks.PROFESSIONAL_FABRICATOR_CONTROLLER, ModBlocks.PROFESSIONAL_FABRICATOR_HOUSING,
+                TileEntityProfessionalFabricator.class, "professional_fabricator");
+        registerFabricator(ModBlocks.ELITE_FABRICATOR_CONTROLLER, ModBlocks.ELITE_FABRICATOR_HOUSING,
+                TileEntityEliteFabricator.class, "elite_fabricator");
+
+        // Upgrade Benches: plain block models (Techguns' bench model, recoloured).
+        ModelLoader.setCustomModelResourceLocation(ModBlocks.UPGRADE_BENCH_ITEM, 0,
+                new ModelResourceLocation(ModBlocks.UPGRADE_BENCH.getRegistryName(), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(ModBlocks.ELITE_UPGRADE_BENCH_ITEM, 0,
+                new ModelResourceLocation(ModBlocks.ELITE_UPGRADE_BENCH.getRegistryName(), "inventory"));
+    }
+
+    private static void registerFabricator(net.minecraft.block.Block controller, net.minecraft.block.Block housing,
+                                           Class<? extends TileEntityMultiLineFabricator> tile, String texture) {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(tile,
+                new RenderMultiLineFabricator(texture));
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(controller), 0,
+                new ModelResourceLocation(controller.getRegistryName(), "inventory"));
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(housing), 0,
+                new ModelResourceLocation(housing.getRegistryName(), "inventory"));
+    }
+
+    private static void registerGrinder(net.minecraft.block.Block block,
+                                        Class<? extends TileEntityTieredGrinder> tile) {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(tile,
+                new RenderTieredGrinder());
+        ModelLoader.setCustomModelResourceLocation(Item.getItemFromBlock(block), 0,
+                new ModelResourceLocation(block.getRegistryName(), "inventory"));
     }
 
     private static void registerBlastFurnace(net.minecraft.block.Block block,

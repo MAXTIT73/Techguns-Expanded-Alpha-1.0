@@ -48,6 +48,30 @@ public class GuiHandler implements IGuiHandler {
     /** Elite Blast Furnace window (four lines, wider window). */
     public static final int ELITE_BLAST_FURNACE = 20;
 
+    /** Advanced Grinder window (Techguns' Grinder window, 2x speed). */
+    public static final int ADVANCED_GRINDER = 21;
+
+    /** Professional Grinder window (Techguns' Grinder window, 4x speed). */
+    public static final int PROFESSIONAL_GRINDER = 22;
+
+    /** Elite Grinder window (Techguns' Grinder window, 10x speed). */
+    public static final int ELITE_GRINDER = 23;
+
+    /** Advanced Fabricator window (two lines). */
+    public static final int ADVANCED_FABRICATOR = 24;
+
+    /** Professional Fabricator window (three lines, wider window). */
+    public static final int PROFESSIONAL_FABRICATOR = 25;
+
+    /** Elite Fabricator window (four lines, wider window). */
+    public static final int ELITE_FABRICATOR = 26;
+
+    /** Upgrade Bench window (tier 1: level 1 upgrades). */
+    public static final int UPGRADE_BENCH = 27;
+
+    /** Elite Upgrade Bench window (tier 3: upgrades up to level 3). */
+    public static final int ELITE_UPGRADE_BENCH = 28;
+
     /** Laser Drill settings window - bound to the drill in hand, not to a block. */
     public static final int LASER_DRILL = 8;
 
@@ -131,6 +155,33 @@ public class GuiHandler implements IGuiHandler {
             return new ContainerMultiLineBlastFurnace(player.inventory, (TileEntityEliteBlastFurnace) te,
                     BlastFurnaceLayout.ELITE);
         }
+        if (id == ADVANCED_GRINDER && te instanceof TileEntityAdvancedGrinder) {
+            return new ContainerTieredGrinder(player.inventory, (TileEntityAdvancedGrinder) te);
+        }
+        if (id == PROFESSIONAL_GRINDER && te instanceof TileEntityProfessionalGrinder) {
+            return new ContainerTieredGrinder(player.inventory, (TileEntityProfessionalGrinder) te);
+        }
+        if (id == ELITE_GRINDER && te instanceof TileEntityEliteGrinder) {
+            return new ContainerTieredGrinder(player.inventory, (TileEntityEliteGrinder) te);
+        }
+        if (id == ADVANCED_FABRICATOR && te instanceof TileEntityAdvancedFabricator) {
+            return new ContainerMultiLineFabricator(player.inventory, (TileEntityAdvancedFabricator) te,
+                    FabricatorLayout.ADVANCED);
+        }
+        if (id == PROFESSIONAL_FABRICATOR && te instanceof TileEntityProfessionalFabricator) {
+            return new ContainerMultiLineFabricator(player.inventory, (TileEntityProfessionalFabricator) te,
+                    FabricatorLayout.PROFESSIONAL);
+        }
+        if (id == ELITE_FABRICATOR && te instanceof TileEntityEliteFabricator) {
+            return new ContainerMultiLineFabricator(player.inventory, (TileEntityEliteFabricator) te,
+                    FabricatorLayout.ELITE);
+        }
+        if (id == UPGRADE_BENCH && te instanceof TileEntityBasicUpgradeBench) {
+            return ContainerTieredUpgradeBench.of(player.inventory, (TileEntityBasicUpgradeBench) te);
+        }
+        if (id == ELITE_UPGRADE_BENCH && te instanceof TileEntityEliteUpgradeBench) {
+            return ContainerTieredUpgradeBench.of(player.inventory, (TileEntityEliteUpgradeBench) te);
+        }
         return null;
     }
 
@@ -199,6 +250,30 @@ public class GuiHandler implements IGuiHandler {
         }
         if (id == ELITE_BLAST_FURNACE && te instanceof TileEntityEliteBlastFurnace) {
             return new GuiEliteBlastFurnace(player.inventory, (TileEntityEliteBlastFurnace) te);
+        }
+        if (id == ADVANCED_GRINDER && te instanceof TileEntityAdvancedGrinder) {
+            return new GuiAdvancedGrinder(player.inventory, (TileEntityAdvancedGrinder) te);
+        }
+        if (id == PROFESSIONAL_GRINDER && te instanceof TileEntityProfessionalGrinder) {
+            return new GuiProfessionalGrinder(player.inventory, (TileEntityProfessionalGrinder) te);
+        }
+        if (id == ELITE_GRINDER && te instanceof TileEntityEliteGrinder) {
+            return new GuiEliteGrinder(player.inventory, (TileEntityEliteGrinder) te);
+        }
+        if (id == ADVANCED_FABRICATOR && te instanceof TileEntityAdvancedFabricator) {
+            return new GuiAdvancedFabricator(player.inventory, (TileEntityAdvancedFabricator) te);
+        }
+        if (id == PROFESSIONAL_FABRICATOR && te instanceof TileEntityProfessionalFabricator) {
+            return new GuiProfessionalFabricator(player.inventory, (TileEntityProfessionalFabricator) te);
+        }
+        if (id == ELITE_FABRICATOR && te instanceof TileEntityEliteFabricator) {
+            return new GuiEliteFabricator(player.inventory, (TileEntityEliteFabricator) te);
+        }
+        if (id == UPGRADE_BENCH && te instanceof TileEntityBasicUpgradeBench) {
+            return new GuiUpgradeBench(player.inventory, (TileEntityBasicUpgradeBench) te);
+        }
+        if (id == ELITE_UPGRADE_BENCH && te instanceof TileEntityEliteUpgradeBench) {
+            return new GuiEliteUpgradeBench(player.inventory, (TileEntityEliteUpgradeBench) te);
         }
         return null;
     }

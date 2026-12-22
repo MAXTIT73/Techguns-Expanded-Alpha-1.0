@@ -30,15 +30,16 @@ import techguns.util.TextUtil;
  */
 public class BlockMultiLineMachine extends Block implements ITileEntityProvider {
 
-    private final java.util.function.Supplier<? extends TileEntityMultiLineMachine> tile;
+    private final java.util.function.Supplier<? extends BasicOwnedTileEnt> tile;
     private final int guiId;
 
     /**
      * @param name  registry and translation name
-     * @param tile  makes the press's tile entity
+     * @param tile  makes the machine's tile entity (a multi-line machine, or a
+     *              Techguns machine subclass such as the tiered Grinders)
      * @param guiId its window (GuiHandler)
      */
-    public BlockMultiLineMachine(String name, java.util.function.Supplier<? extends TileEntityMultiLineMachine> tile,
+    public BlockMultiLineMachine(String name, java.util.function.Supplier<? extends BasicOwnedTileEnt> tile,
                                     int guiId) {
         super(Material.IRON);
         this.tile = tile;
@@ -82,8 +83,8 @@ public class BlockMultiLineMachine extends Block implements ITileEntityProvider 
     public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase placer,
                                 ItemStack stack) {
         TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof TileEntityMultiLineMachine) {
-            TileEntityMultiLineMachine press = (TileEntityMultiLineMachine) tile;
+        if (tile instanceof BasicOwnedTileEnt) {
+            BasicOwnedTileEnt press = (BasicOwnedTileEnt) tile;
             if (placer instanceof EntityPlayer) {
                 press.setOwner((EntityPlayer) placer);
             }
@@ -98,7 +99,7 @@ public class BlockMultiLineMachine extends Block implements ITileEntityProvider 
             float hitX, float hitY, float hitZ) {
         if (!world.isRemote) {
             TileEntity te = world.getTileEntity(pos);
-            if (te instanceof TileEntityMultiLineMachine) {
+            if (te instanceof BasicOwnedTileEnt) {
                 if (((BasicOwnedTileEnt) te).isUseableByPlayer(player)) {
                     player.openGui(TechgunsExpanded.instance, this.guiId,
                             world, pos.getX(), pos.getY(), pos.getZ());
@@ -115,8 +116,8 @@ public class BlockMultiLineMachine extends Block implements ITileEntityProvider 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof TileEntityMultiLineMachine) {
-            ((TileEntityMultiLineMachine) tile).onBlockBreak();
+        if (tile instanceof BasicOwnedTileEnt) {
+            ((BasicOwnedTileEnt) tile).onBlockBreak();
         }
         super.breakBlock(world, pos, state);
     }

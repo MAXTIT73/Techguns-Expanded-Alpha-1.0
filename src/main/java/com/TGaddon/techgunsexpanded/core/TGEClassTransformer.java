@@ -35,6 +35,25 @@ import org.objectweb.asm.tree.MethodNode;
  *    which becomes
  *        invokestatic JetpackHudHooks.showsChargeHud(Item)Z ; ifeq SKIP
  *    (the item is already on the stack). See JetpackHudHooks.
+ *
+ * 3) techguns.tileentities.FabricatorTileEntMaster
+ *    isItemValidForSlot(int, ItemStack) and getValidSlotForItemInMachine(ItemStack)
+ *    get new bodies that call FabricatorSlotRules: an item on a slot whitelist
+ *    can also go in the main slot when a recipe needs it there, so recipes
+ *    with such items (Elite Cybernetic Parts, ...) can be loaded.
+ *
+ * 4) net.minecraft.client.renderer.RenderGlobal.isOutlineActive (func_184383_a)
+ *    starts with
+ *        if (HudTargetingClient.forceOutline(entity, camera)) return true;
+ *    so the HUD Targeting System outlines entities like the Glowing effect.
+ *
+ * 5) net.minecraft.client.renderer.entity.Render.getTeamColor (func_188298_c)
+ *    starts with
+ *        if (HudTargetingClient.hasOutlineColor(entity)) return HudTargetingClient.outlineColor(entity);
+ *    (white, or light blue in front of light blocks).
+ *
+ *    4 and 5 insert a branch at the very start of the method; the target gets
+ *    an F_SAME frame (nothing on the stack, the locals are the parameters).
  */
 public class TGEClassTransformer implements IClassTransformer {
 
@@ -46,6 +65,14 @@ public class TGEClassTransformer implements IClassTransformer {
     private static final String HUD_METHOD = "onRenderGameOverlyEvent";
     private static final String HUD_HOOK   = "com/TGaddon/techgunsexpanded/equipment/JetpackHudHooks";
 
+    private static final String FAB_CLASS = "techguns.tileentities.FabricatorTileEntMaster";
+    private static final String FAB_OWNER = "techguns/tileentities/FabricatorTileEntMaster";
+    private static final String FAB_HOOK  = "com/TGaddon/techgunsexpanded/init/FabricatorSlotRules";
+
+    private static final String OUTLINE_CLASS = "net.minecraft.client.renderer.RenderGlobal";
+    private static final String TEAM_COLOR_CLASS = "net.minecraft.client.renderer.entity.Render";
+    private static final String HUD_TARGETING = "com/TGaddon/techgunsexpanded/hud/HudTargetingClient";
+
     @Override
     public byte[] transform(String name, String transformedName, byte[] basicClass) {
         if (basicClass == null) {
@@ -56,6 +83,15 @@ public class TGEClassTransformer implements IClassTransformer {
         }
         if (HUD_CLASS.equals(transformedName)) {
             return patchJetpackHud(basicClass);
+        }
+        if (FAB_CLASS.equals(transformedName)) {
+            return patchFabricatorSlots(basicClass);
+        }
+        if (OUTLINE_CLASS.equals(transformedName)) {
+            return patchOutline(basicClass);
+        }
+        if (TEAM_COLOR_CLASS.equals(transformedName)) {
+            return patchTeamColor(basicClass);
         }
         return basicClass;
     }
@@ -163,5 +199,123 @@ public class TGEClassTransformer implements IClassTransformer {
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         cn.accept(cw);
         return cw.toByteArray();
+    }
+
+    // ------------------------------------------------------------------ patch 3
+
+    private static byte[] patchFabricatorSlots(byte[] basicClass) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(basicClass).accept(cn, 0);
+        int done = 0;
+        for (MethodNode mn : cn.methods) {
+            org.objectweb.asm.tree.InsnList body = new org.objectweb.asm.tree.InsnList();
+            if ("isItemValidForSlot".equals(mn.name) && "(ILnet/minecraft/item/ItemStack;)Z".equals(mn.desc)) {
+                // return FabricatorSlotRules.masterIsItemValidForSlot(this, slot, stack);
+                body.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+                body.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ILOAD, 1));
+                body.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 2));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FAB_HOOK, "masterIsItemValidForSlot",
+                        "(L" + FAB_OWNER + ";ILnet/minecraft/item/ItemStack;)Z", false));
+                body.add(new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN));
+            } else if ("getValidSlotForItemInMachine".equals(mn.name)
+                    && "(Lnet/minecraft/item/ItemStack;)I".equals(mn.desc)) {
+                // return FabricatorSlotRules.masterValidSlot(this, stack);
+                body.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 0));
+                body.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 1));
+                body.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FAB_HOOK, "masterValidSlot",
+                        "(L" + FAB_OWNER + ";Lnet/minecraft/item/ItemStack;)I", false));
+                body.add(new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN));
+            } else {
+                continue;
+            }
+            mn.instructions.clear();
+            mn.tryCatchBlocks.clear();
+            if (mn.localVariables != null) {
+                mn.localVariables.clear();
+            }
+            mn.instructions.add(body);
+            done++;
+        }
+        if (done == 2) {
+            System.out.println("[TechgunsExpanded] Fabricator slots: items can go where a recipe needs them.");
+        } else {
+            System.out.println("[TechgunsExpanded Core] WARNING: Fabricator slot patch applied "
+                    + done + " times (expected 2). Techguns may have changed.");
+        }
+        // New bodies have no branches: no stack map frames needed in them, and
+        // the other methods keep theirs.
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
+    }
+
+    // ------------------------------------------------------------------ patches 4, 5
+
+    private static byte[] patchOutline(byte[] basicClass) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(basicClass).accept(cn, 0);
+        int done = 0;
+        for (MethodNode mn : cn.methods) {
+            if (!("isOutlineActive".equals(mn.name) || "func_184383_a".equals(mn.name))
+                    || !"(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;)Z".equals(mn.desc)) {
+                continue;
+            }
+            org.objectweb.asm.tree.InsnList head = new org.objectweb.asm.tree.InsnList();
+            org.objectweb.asm.tree.LabelNode orig = new org.objectweb.asm.tree.LabelNode();
+            head.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 1));
+            head.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 3));
+            head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HUD_TARGETING, "forceOutline",
+                    "(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/renderer/culling/ICamera;)Z", false));
+            head.add(new JumpInsnNode(Opcodes.IFEQ, orig));
+            head.add(new org.objectweb.asm.tree.InsnNode(Opcodes.ICONST_1));
+            head.add(new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN));
+            head.add(orig);
+            head.add(new org.objectweb.asm.tree.FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            mn.instructions.insert(head);
+            done++;
+        }
+        report("HUD Targeting outline", done, 1);
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
+    }
+
+    private static byte[] patchTeamColor(byte[] basicClass) {
+        ClassNode cn = new ClassNode();
+        new ClassReader(basicClass).accept(cn, 0);
+        int done = 0;
+        for (MethodNode mn : cn.methods) {
+            if (!("getTeamColor".equals(mn.name) || "func_188298_c".equals(mn.name))
+                    || !"(Lnet/minecraft/entity/Entity;)I".equals(mn.desc)) {
+                continue;
+            }
+            org.objectweb.asm.tree.InsnList head = new org.objectweb.asm.tree.InsnList();
+            org.objectweb.asm.tree.LabelNode orig = new org.objectweb.asm.tree.LabelNode();
+            head.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 1));
+            head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HUD_TARGETING, "hasOutlineColor",
+                    "(Lnet/minecraft/entity/Entity;)Z", false));
+            head.add(new JumpInsnNode(Opcodes.IFEQ, orig));
+            head.add(new org.objectweb.asm.tree.VarInsnNode(Opcodes.ALOAD, 1));
+            head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HUD_TARGETING, "outlineColor",
+                    "(Lnet/minecraft/entity/Entity;)I", false));
+            head.add(new org.objectweb.asm.tree.InsnNode(Opcodes.IRETURN));
+            head.add(orig);
+            head.add(new org.objectweb.asm.tree.FrameNode(Opcodes.F_SAME, 0, null, 0, null));
+            mn.instructions.insert(head);
+            done++;
+        }
+        report("HUD Targeting outline colour", done, 1);
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
+    }
+
+    private static void report(String what, int done, int expected) {
+        if (done == expected) {
+            System.out.println("[TechgunsExpanded Core] Patched: " + what + ".");
+        } else {
+            System.out.println("[TechgunsExpanded Core] WARNING: " + what + " patch applied " + done
+                    + " times (expected " + expected + "). Minecraft / Forge may differ.");
+        }
     }
 }

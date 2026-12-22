@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "formed=false": {
+            "model": "techguns_expanded:elite_fabricator_housing"
+        },
+        "formed=true": {
+            "model": "techguns_expanded:elite_fabricator_housing_formed"
+        }
+    }
+}

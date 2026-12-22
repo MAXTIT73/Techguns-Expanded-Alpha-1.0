@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "techguns_expanded:upgrade_bench"
+        },
+        "facing=south": {
+            "model": "techguns_expanded:upgrade_bench",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "techguns_expanded:upgrade_bench",
+            "y": 270
+        },
+        "facing=east": {
+            "model": "techguns_expanded:upgrade_bench",
+            "y": 90
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "techguns_expanded:blocks/elite_fabricator_controller",
+        "north": "techguns_expanded:blocks/elite_fabricator_controller",
+        "south": "techguns_expanded:blocks/elite_fabricator_controller",
+        "east": "techguns_expanded:blocks/elite_fabricator_controller",
+        "west": "techguns_expanded:blocks/elite_fabricator_controller",
+        "up": "techguns_expanded:blocks/elite_fabricator_housing",
+        "down": "techguns_expanded:blocks/elite_fabricator_housing"
+    }
+}

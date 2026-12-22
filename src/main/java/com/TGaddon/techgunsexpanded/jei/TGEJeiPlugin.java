@@ -2,6 +2,14 @@ package com.TGaddon.techgunsexpanded.jei;
 
 import com.TGaddon.techgunsexpanded.init.AmmoPressLayout;
 import com.TGaddon.techgunsexpanded.init.BlastFurnaceLayout;
+import com.TGaddon.techgunsexpanded.init.FabricatorLayout;
+import com.TGaddon.techgunsexpanded.init.GuiAdvancedFabricator;
+import com.TGaddon.techgunsexpanded.init.GuiProfessionalFabricator;
+import com.TGaddon.techgunsexpanded.init.GuiEliteFabricator;
+import com.TGaddon.techgunsexpanded.init.ContainerTieredGrinder;
+import com.TGaddon.techgunsexpanded.init.GuiAdvancedGrinder;
+import com.TGaddon.techgunsexpanded.init.GuiProfessionalGrinder;
+import com.TGaddon.techgunsexpanded.init.GuiEliteGrinder;
 import com.TGaddon.techgunsexpanded.init.GuiAdvancedBlastFurnace;
 import com.TGaddon.techgunsexpanded.init.GuiProfessionalBlastFurnace;
 import com.TGaddon.techgunsexpanded.init.GuiEliteBlastFurnace;
@@ -46,6 +54,13 @@ public class TGEJeiPlugin implements IModPlugin {
     public static final String TECHGUNS_CHARGING_STATION = "techguns.chargingstation";
     /** Techguns' Blast Furnace recipe category (TGJeiPlugin.BLAST_FURNACE). */
     public static final String TECHGUNS_BLAST_FURNACE = "techguns.blastfurnace";
+    /** Techguns' Grinder recipe category (TGJeiPlugin.GRINDER). */
+    public static final String TECHGUNS_GRINDER = "techguns.grinder";
+
+    /** Techguns' Upgrade Bench recipe category (TGJeiPlugin.UPGRADE_BENCH). */
+    public static final String TECHGUNS_UPGRADE_BENCH = "techguns.upgradebench";
+    /** Techguns' Fabricator recipe category (TGJeiPlugin.FABRICATOR). */
+    public static final String TECHGUNS_FABRICATOR = "techguns.fabricator";
 
     @Override
     public void register(IModRegistry registry) {
@@ -61,6 +76,20 @@ public class TGEJeiPlugin implements IModPlugin {
         addFurnaceArrows(registry, GuiAdvancedBlastFurnace.class, BlastFurnaceLayout.ADVANCED);
         addFurnaceArrows(registry, GuiProfessionalBlastFurnace.class, BlastFurnaceLayout.PROFESSIONAL);
         addFurnaceArrows(registry, GuiEliteBlastFurnace.class, BlastFurnaceLayout.ELITE);
+        // The Upgrade Benches (Techguns' own now opens GuiTieredUpgradeBench):
+        // Techguns' click area between the slots.
+        registry.addRecipeClickArea(com.TGaddon.techgunsexpanded.init.GuiTieredUpgradeBench.class, 73, 40, 38, 30, TECHGUNS_UPGRADE_BENCH);
+        registry.addRecipeClickArea(com.TGaddon.techgunsexpanded.init.GuiUpgradeBench.class, 73, 40, 38, 30, TECHGUNS_UPGRADE_BENCH);
+        registry.addRecipeClickArea(com.TGaddon.techgunsexpanded.init.GuiEliteUpgradeBench.class, 73, 40, 38, 30, TECHGUNS_UPGRADE_BENCH);
+
+        // The Grinders: the click area round their arrows (as TGJeiPlugin for the Grinder).
+        registry.addRecipeClickArea(GuiAdvancedGrinder.class, ContainerTieredGrinder.ARROW_X - 1, ContainerTieredGrinder.ARROW_Y - 1, 43, 23, TECHGUNS_GRINDER);
+        registry.addRecipeClickArea(GuiProfessionalGrinder.class, ContainerTieredGrinder.ARROW_X - 1, ContainerTieredGrinder.ARROW_Y - 1, 43, 23, TECHGUNS_GRINDER);
+        // The Fabricators: the whole arrow background of each line.
+        addFabricatorArrows(registry, GuiAdvancedFabricator.class, FabricatorLayout.ADVANCED);
+        addFabricatorArrows(registry, GuiProfessionalFabricator.class, FabricatorLayout.PROFESSIONAL);
+        addFabricatorArrows(registry, GuiEliteFabricator.class, FabricatorLayout.ELITE);
+        registry.addRecipeClickArea(GuiEliteGrinder.class, ContainerTieredGrinder.ARROW_X - 1, ContainerTieredGrinder.ARROW_Y - 1, 43, 23, TECHGUNS_GRINDER);
 
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_METAL_PRESS), TECHGUNS_METAL_PRESS);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.PROFESSIONAL_METAL_PRESS), TECHGUNS_METAL_PRESS);
@@ -74,6 +103,14 @@ public class TGEJeiPlugin implements IModPlugin {
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_BLAST_FURNACE), TECHGUNS_BLAST_FURNACE);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.PROFESSIONAL_BLAST_FURNACE), TECHGUNS_BLAST_FURNACE);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.ELITE_BLAST_FURNACE), TECHGUNS_BLAST_FURNACE);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_GRINDER), TECHGUNS_GRINDER);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.PROFESSIONAL_GRINDER), TECHGUNS_GRINDER);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.ELITE_GRINDER), TECHGUNS_GRINDER);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.ADVANCED_FABRICATOR_CONTROLLER), TECHGUNS_FABRICATOR);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.PROFESSIONAL_FABRICATOR_CONTROLLER), TECHGUNS_FABRICATOR);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.ELITE_FABRICATOR_CONTROLLER), TECHGUNS_FABRICATOR);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.UPGRADE_BENCH), TECHGUNS_UPGRADE_BENCH);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.ELITE_UPGRADE_BENCH), TECHGUNS_UPGRADE_BENCH);
     }
 
     /** Each line's progress arrow opens the machine's recipes, as on the Techguns machine. */
@@ -102,6 +139,16 @@ public class TGEJeiPlugin implements IModPlugin {
             registry.addRecipeClickArea(gui, layout.lineX[i] + BlastFurnaceLayout.ARROW_BG_DX,
                     layout.lineY[i] + BlastFurnaceLayout.ARROW_BG_DY, BlastFurnaceLayout.ARROW_BG_W,
                     BlastFurnaceLayout.ARROW_BG_H, TECHGUNS_BLAST_FURNACE);
+        }
+    }
+
+    /** The Fabricator's arrows (the whole arrow background of each line). */
+    private static void addFabricatorArrows(IModRegistry registry, Class<? extends GuiContainer> gui,
+                                            FabricatorLayout layout) {
+        for (int i = 0; i < layout.lineX.length; i++) {
+            registry.addRecipeClickArea(gui, layout.lineX[i] + FabricatorLayout.ARROW_BG_DX,
+                    layout.lineY[i] + FabricatorLayout.ARROW_BG_DY, FabricatorLayout.ARROW_BG_W,
+                    FabricatorLayout.ARROW_BG_H, TECHGUNS_FABRICATOR);
         }
     }
 }

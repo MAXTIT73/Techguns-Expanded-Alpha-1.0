@@ -10,6 +10,13 @@ public class ModItems {
     public static Item DIAMOND_WIRE;
     public static Item TITANIUM_SUPERWIRE;
     public static Item COOLING_LIQUID_BOTTLE;
+
+    /** Reaction Chamber beam focus (TechgunsExpanded.postInit: ReactionBeamFocus). Placeholder texture. */
+    public static Item PLASMA_EMITTER;
+    /** Crafting part. Placeholder texture. */
+    public static Item RAILGUN_SNIPER_BARREL;
+    /** Crafting part. Placeholder texture. */
+    public static Item PLASMA_HARDENED_LASER_BARREL;
     public static Item ANODA_SUPERWIRE;
     public static Item ULTRATANIUM_INGOT;
     public static Item THUMB_TUNGSTEN_ORE;
@@ -39,6 +46,21 @@ public class ModItems {
         TITANIUM_SUPERWIRE = new Item()
                 .setUnlocalizedName("titanium_superwire")
                 .setRegistryName(TechgunsExpanded.MODID, "titanium_superwire")
+                .setCreativeTab(Techguns.tabTechgun);
+
+        PLASMA_EMITTER = new Item()
+                .setUnlocalizedName("plasma_emitter")
+                .setRegistryName(TechgunsExpanded.MODID, "plasma_emitter")
+                .setCreativeTab(Techguns.tabTechgun);
+
+        RAILGUN_SNIPER_BARREL = new Item()
+                .setUnlocalizedName("railgun_sniper_barrel")
+                .setRegistryName(TechgunsExpanded.MODID, "railgun_sniper_barrel")
+                .setCreativeTab(Techguns.tabTechgun);
+
+        PLASMA_HARDENED_LASER_BARREL = new Item()
+                .setUnlocalizedName("plasma_hardened_laser_barrel")
+                .setRegistryName(TechgunsExpanded.MODID, "plasma_hardened_laser_barrel")
                 .setCreativeTab(Techguns.tabTechgun);
 
         COOLING_LIQUID_BOTTLE = new Item()

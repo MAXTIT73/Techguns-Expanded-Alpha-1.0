@@ -26,11 +26,11 @@ public class ContainerMultiLineAmmoPress extends ContainerMultiLineMachine {
         for (TileEntityMultiLineMachine.Line line : this.machine.lines) {
             int x = layout.lineX[line.index];
             int y = layout.lineY[line.index];
-            this.addSlotToContainer(new SlotAmmoPressInput(handler, line.firstSlot, x, y,
+            this.addSlotToContainer(new LineInputSlot(handler, line.firstSlot, 0, x, y,
                     SlotTG.INGOTDARKSLOT_TEX));
-            this.addSlotToContainer(new SlotAmmoPressInput(handler, line.firstSlot + 1,
+            this.addSlotToContainer(new LineInputSlot(handler, line.firstSlot + 1, 1,
                     x + AmmoPressLayout.INPUT_SPACING, y, SlotTG.INGOTSLOT_TEX));
-            this.addSlotToContainer(new SlotAmmoPressInput(handler, line.firstSlot + 2,
+            this.addSlotToContainer(new LineInputSlot(handler, line.firstSlot + 2, 2,
                     x + 2 * AmmoPressLayout.INPUT_SPACING, y, SlotFabricator.FABRICATOR_SLOTTEX_POWDER));
             this.addSlotToContainer(new SlotItemHandlerOutput(handler, line.slotOut,
                     x + AmmoPressLayout.OUTPUT_OFFSET_X, y + AmmoPressLayout.OUTPUT_DY));
@@ -55,5 +55,27 @@ public class ContainerMultiLineAmmoPress extends ContainerMultiLineMachine {
     @Override
     protected void setExtraField(int i, int value) {
         ((TileEntityMultiLineAmmoPress) this.machine).ammoLine(i).buildPlan = (byte) value;
+    }
+
+    /**
+     * An Ammo Press input slot of any line. Techguns' SlotAmmoPressInput
+     * decides what fits from the slot's index in the inventory (0 metal 1,
+     * 1 metal 2, 2 powder) - right only for line 1, so the other lines took
+     * nothing. This one asks with the slot's place in its line instead.
+     */
+    static class LineInputSlot extends SlotAmmoPressInput {
+
+        private final int kind;
+
+        LineInputSlot(ItemStackHandlerPlus handler, int slot, int kind, int x, int y,
+                      net.minecraft.util.ResourceLocation background) {
+            super(handler, slot, x, y, background);
+            this.kind = kind;
+        }
+
+        @Override
+        public boolean isItemValid(net.minecraft.item.ItemStack stack) {
+            return techguns.tileentities.operation.AmmoPressBuildPlans.isValidFor(stack, this.kind);
+        }
     }
 }

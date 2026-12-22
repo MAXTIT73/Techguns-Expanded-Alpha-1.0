@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "techguns_expanded:advanced_grinder"
+        },
+        "facing=south": {
+            "model": "techguns_expanded:advanced_grinder",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "techguns_expanded:advanced_grinder",
+            "y": 270
+        },
+        "facing=east": {
+            "model": "techguns_expanded:advanced_grinder",
+            "y": 90
+        }
+    }
+}

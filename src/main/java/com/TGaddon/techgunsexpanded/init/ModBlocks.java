@@ -31,6 +31,17 @@ public class ModBlocks {
     public static Block ADVANCED_BLAST_FURNACE;
     public static Block PROFESSIONAL_BLAST_FURNACE;
     public static Block ELITE_BLAST_FURNACE;
+    public static Block ADVANCED_GRINDER;
+    public static Block PROFESSIONAL_GRINDER;
+    public static Block ELITE_GRINDER;
+    public static Block ADVANCED_FABRICATOR_CONTROLLER;
+    public static Block ADVANCED_FABRICATOR_HOUSING;
+    public static Block PROFESSIONAL_FABRICATOR_CONTROLLER;
+    public static Block PROFESSIONAL_FABRICATOR_HOUSING;
+    public static Block ELITE_FABRICATOR_CONTROLLER;
+    public static Block ELITE_FABRICATOR_HOUSING;
+    public static Block UPGRADE_BENCH;
+    public static Block ELITE_UPGRADE_BENCH;
     public static Block DOOR_CHARGE;
 
     public static ItemBlock TUNGSTEN_CARBIDE_ORE_ITEM;
@@ -56,6 +67,17 @@ public class ModBlocks {
     public static ItemBlock ADVANCED_BLAST_FURNACE_ITEM;
     public static ItemBlock PROFESSIONAL_BLAST_FURNACE_ITEM;
     public static ItemBlock ELITE_BLAST_FURNACE_ITEM;
+    public static ItemBlock ADVANCED_GRINDER_ITEM;
+    public static ItemBlock PROFESSIONAL_GRINDER_ITEM;
+    public static ItemBlock ELITE_GRINDER_ITEM;
+    public static ItemBlock ADVANCED_FABRICATOR_CONTROLLER_ITEM;
+    public static ItemBlock ADVANCED_FABRICATOR_HOUSING_ITEM;
+    public static ItemBlock PROFESSIONAL_FABRICATOR_CONTROLLER_ITEM;
+    public static ItemBlock PROFESSIONAL_FABRICATOR_HOUSING_ITEM;
+    public static ItemBlock ELITE_FABRICATOR_CONTROLLER_ITEM;
+    public static ItemBlock ELITE_FABRICATOR_HOUSING_ITEM;
+    public static ItemBlock UPGRADE_BENCH_ITEM;
+    public static ItemBlock ELITE_UPGRADE_BENCH_ITEM;
     public static ItemBlock DOOR_CHARGE_ITEM;
 
     public static void register() {
@@ -179,6 +201,50 @@ public class ModBlocks {
         ELITE_BLAST_FURNACE = new BlockEliteBlastFurnace();
         ELITE_BLAST_FURNACE_ITEM = new ItemBlock(ELITE_BLAST_FURNACE);
         ELITE_BLAST_FURNACE_ITEM.setRegistryName(ELITE_BLAST_FURNACE.getRegistryName());
+
+        ADVANCED_GRINDER = new BlockAdvancedGrinder();
+        ADVANCED_GRINDER_ITEM = new ItemBlock(ADVANCED_GRINDER);
+        ADVANCED_GRINDER_ITEM.setRegistryName(ADVANCED_GRINDER.getRegistryName());
+
+        PROFESSIONAL_GRINDER = new BlockProfessionalGrinder();
+        PROFESSIONAL_GRINDER_ITEM = new ItemBlock(PROFESSIONAL_GRINDER);
+        PROFESSIONAL_GRINDER_ITEM.setRegistryName(PROFESSIONAL_GRINDER.getRegistryName());
+
+        ELITE_GRINDER = new BlockEliteGrinder();
+        ELITE_GRINDER_ITEM = new ItemBlock(ELITE_GRINDER);
+        ELITE_GRINDER_ITEM.setRegistryName(ELITE_GRINDER.getRegistryName());
+
+        ADVANCED_FABRICATOR_CONTROLLER = new BlockAdvancedFabricatorController();
+        ADVANCED_FABRICATOR_CONTROLLER_ITEM = new ItemBlock(ADVANCED_FABRICATOR_CONTROLLER);
+        ADVANCED_FABRICATOR_CONTROLLER_ITEM.setRegistryName(ADVANCED_FABRICATOR_CONTROLLER.getRegistryName());
+        ADVANCED_FABRICATOR_HOUSING = new BlockFabricatorHousing("advanced_fabricator_housing");
+        ADVANCED_FABRICATOR_HOUSING_ITEM = new ItemBlock(ADVANCED_FABRICATOR_HOUSING);
+        ADVANCED_FABRICATOR_HOUSING_ITEM.setRegistryName(ADVANCED_FABRICATOR_HOUSING.getRegistryName());
+
+        PROFESSIONAL_FABRICATOR_CONTROLLER = new BlockProfessionalFabricatorController();
+        PROFESSIONAL_FABRICATOR_CONTROLLER_ITEM = new ItemBlock(PROFESSIONAL_FABRICATOR_CONTROLLER);
+        PROFESSIONAL_FABRICATOR_CONTROLLER_ITEM.setRegistryName(PROFESSIONAL_FABRICATOR_CONTROLLER.getRegistryName());
+        PROFESSIONAL_FABRICATOR_HOUSING = new BlockFabricatorHousing("professional_fabricator_housing");
+        PROFESSIONAL_FABRICATOR_HOUSING_ITEM = new ItemBlock(PROFESSIONAL_FABRICATOR_HOUSING);
+        PROFESSIONAL_FABRICATOR_HOUSING_ITEM.setRegistryName(PROFESSIONAL_FABRICATOR_HOUSING.getRegistryName());
+
+        ELITE_FABRICATOR_CONTROLLER = new BlockEliteFabricatorController();
+        ELITE_FABRICATOR_CONTROLLER_ITEM = new ItemBlock(ELITE_FABRICATOR_CONTROLLER);
+        ELITE_FABRICATOR_CONTROLLER_ITEM.setRegistryName(ELITE_FABRICATOR_CONTROLLER.getRegistryName());
+        ELITE_FABRICATOR_HOUSING = new BlockFabricatorHousing("elite_fabricator_housing");
+        ELITE_FABRICATOR_HOUSING_ITEM = new ItemBlock(ELITE_FABRICATOR_HOUSING);
+        ELITE_FABRICATOR_HOUSING_ITEM.setRegistryName(ELITE_FABRICATOR_HOUSING.getRegistryName());
+
+        // Upgrade Benches: tier 1 (light blue) and tier 3 (purple); tier 2 is
+        // Techguns' own bench, renamed Advanced Upgrade Bench.
+        UPGRADE_BENCH = new BlockTieredUpgradeBench("upgrade_bench", TileEntityBasicUpgradeBench::new,
+                GuiHandler.UPGRADE_BENCH);
+        UPGRADE_BENCH_ITEM = new ItemBlock(UPGRADE_BENCH);
+        UPGRADE_BENCH_ITEM.setRegistryName(UPGRADE_BENCH.getRegistryName());
+        ELITE_UPGRADE_BENCH = new BlockTieredUpgradeBench("elite_upgrade_bench", TileEntityEliteUpgradeBench::new,
+                GuiHandler.ELITE_UPGRADE_BENCH);
+        ELITE_UPGRADE_BENCH_ITEM = new ItemBlock(ELITE_UPGRADE_BENCH);
+        ELITE_UPGRADE_BENCH_ITEM.setRegistryName(ELITE_UPGRADE_BENCH.getRegistryName());
 
         // Breaching charge for doors; works like Techguns' Mining Charge for now.
         DOOR_CHARGE = new com.TGaddon.techgunsexpanded.explosives.BlockDoorCharge();

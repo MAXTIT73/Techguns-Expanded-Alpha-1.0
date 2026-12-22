@@ -56,7 +56,7 @@ public class TechgunsExpanded
 {
     public static final String MODID = "techguns_expanded";
     public static final String NAME = "Techguns Expanded";
-    public static final String VERSION = "1.0";
+    public static final String VERSION = "1.4";
 
     public static TechgunsExpanded instance;
 
@@ -73,6 +73,10 @@ public class TechgunsExpanded
         // defaults (0.0 = no penalty) on first run.
         com.TGaddon.techgunsexpanded.core.ShieldSpreadConfig.load(event.getModConfigurationDirectory());
 
+        // Switching weapons clears the old weapon's cooldown / reload (see the class).
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
+                com.TGaddon.techgunsexpanded.combat.WeaponSwitchHandler.class);
+
         ModFluids.registerFluid();
 
         // Register our oil so Techguns treats it as a valid oil AND fuel in its
@@ -88,8 +92,14 @@ public class TechgunsExpanded
         ModRockets.createItems();
         com.TGaddon.techgunsexpanded.equipment.ModEquipment.createItems();
         com.TGaddon.techgunsexpanded.tools.ModTools.createItems();
+        com.TGaddon.techgunsexpanded.weapons.ModWeapons.createItems();
+        com.TGaddon.techgunsexpanded.hud.HudTargeting.create();
+        com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.create();
         ModRockets.registerEntities();
         com.TGaddon.techgunsexpanded.tools.ModTools.registerEntities();
+        com.TGaddon.techgunsexpanded.weapons.ModWeapons.registerEntities();
+        // Homing Railgun Ammo: lock-on target, client -> server.
+        com.TGaddon.techgunsexpanded.weapons.RailgunLock.init();
         // Breaching shotgun shells: item, Techguns shotgun ammo variant, pellet entity.
         com.TGaddon.techgunsexpanded.ammo.BreachingAmmo.init();
         GameRegistry.registerTileEntity(TileEntityFuelGenerator.class,
@@ -141,6 +151,33 @@ public class TechgunsExpanded
         GameRegistry.registerTileEntity(
                 com.TGaddon.techgunsexpanded.init.TileEntityEliteBlastFurnace.class,
                 new ResourceLocation(MODID, "elite_blast_furnace"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityAdvancedGrinder.class,
+                new ResourceLocation(MODID, "advanced_grinder"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityProfessionalGrinder.class,
+                new ResourceLocation(MODID, "professional_grinder"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityEliteGrinder.class,
+                new ResourceLocation(MODID, "elite_grinder"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityAdvancedFabricator.class,
+                new ResourceLocation(MODID, "advanced_fabricator_controller"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityProfessionalFabricator.class,
+                new ResourceLocation(MODID, "professional_fabricator_controller"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityEliteFabricator.class,
+                new ResourceLocation(MODID, "elite_fabricator_controller"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityFabricatorHousing.class,
+                new ResourceLocation(MODID, "fabricator_housing"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityBasicUpgradeBench.class,
+                new ResourceLocation(MODID, "upgrade_bench"));
+        GameRegistry.registerTileEntity(
+                com.TGaddon.techgunsexpanded.init.TileEntityEliteUpgradeBench.class,
+                new ResourceLocation(MODID, "elite_upgrade_bench"));
         GameRegistry.registerTileEntity(com.TGaddon.techgunsexpanded.explosives.TileDoorCharge.class,
                 new ResourceLocation(MODID, "door_charge"));
         NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandler());
@@ -255,12 +292,29 @@ public class TechgunsExpanded
     }
 
     @EventHandler
+    public void init(net.minecraftforge.fml.common.event.FMLInitializationEvent event) {
+        // Railgun Sniper Rifle 3D model: baked from Techguns' Gauss Rifle model,
+        // in init as Techguns does for its own guns.
+        if (event.getSide().isClient()) {
+            com.TGaddon.techgunsexpanded.init.ClientProxy.registerRailgunRenderer();
+            // HUD Targeting System: toggle key, outline updates, inventory-tab button.
+            com.TGaddon.techgunsexpanded.hud.HudTargetingClient.init();
+            // Predictive Targeting System: lead markers, mode key K, inventory-tab button.
+            com.TGaddon.techgunsexpanded.hud.PredictiveTargetingClient.init();
+            // Homing Railgun Ammo lock-on (Shift + right mouse button in the scope).
+            com.TGaddon.techgunsexpanded.weapons.RailgunLockClient.init();
+        }
+    }
+
+    @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         // Door Charge window (Techguns' handler; Techguns added its own in init).
         if (event.getSide().isClient()) {
             com.TGaddon.techgunsexpanded.explosives.DoorChargeGuiRegistration.registerClient();
+            com.TGaddon.techgunsexpanded.init.UpgradeBenchGuiRegistration.registerClient();
         } else {
             com.TGaddon.techgunsexpanded.explosives.DoorChargeGuiRegistration.registerServer();
+            com.TGaddon.techgunsexpanded.init.UpgradeBenchGuiRegistration.registerServer();
         }
 
         Item itemShared = Item.REGISTRY.getObject(new ResourceLocation("techguns", "itemshared"));
@@ -440,22 +494,22 @@ public class TechgunsExpanded
             );
         }
 
-        // Metal Press: 1x Titanium Plate + 1x Blaze Rod -> 1x Mechanical Parts (Titan)
+        // Metal Press: 1x Titanium Plate + 1x Blaze Rod -> 2x Mechanical Parts (Titan)
         if (itemShared != null) {
             MetalPressRecipes.addRecipe(
                 new ItemStack(itemShared, 1, 54),               // Titanium Plate (meta 54)
                 new ItemStack(Items.BLAZE_ROD),                 // Blaze Rod
-                new ItemStack(ModItems.MECHANICAL_PARTS_TITAN), // output
+                new ItemStack(ModItems.MECHANICAL_PARTS_TITAN, 2), // output: 2 (as Techguns' Mechanical Parts)
                 false
             );
         }
 
         // Metal Press: 1x Tungsten Carbide Plate + 1x Overheated Blaze Rod
-        //   -> 1x Mechanical Parts (Tungsten Carbide)
+        //   -> 2x Mechanical Parts (Tungsten Carbide)
         MetalPressRecipes.addRecipe(
             new ItemStack(ModItems.TUNGSTEN_CARBIDE_PLATE),            // Tungsten Carbide Plate
             new ItemStack(ModItems.OVERHEATED_BLAZE_ROD),             // Overheated Blaze Rod
-            new ItemStack(ModItems.MECHANICAL_PARTS_TUNGSTEN_CARBIDE), // output
+            new ItemStack(ModItems.MECHANICAL_PARTS_TUNGSTEN_CARBIDE, 2), // output: 2 (as Techguns' Mechanical Parts)
             false
         );
 
@@ -496,16 +550,267 @@ public class TechgunsExpanded
         }
 
         // Cooling Liquid Bottle: 4x Ice + 1x Diamond + Water Bottle + 2000mb Water -> Cooling Liquid Bottle
+        // Either input order (swap = true): the Chem Lab takes the first item
+        // put in as input 1, and a Diamond (also used for Carbon Fibers) went
+        // there first, after which the Ice was refused as input 2. The bottle
+        // is a real Water Bottle (a potion with no potion tag shows as
+        // "Uncraftable Potion" in JEI); the Chem Lab compares item and meta only.
         ChemLabRecipes.addRecipe(
             new ItemStack(Blocks.ICE, 4), 4,
             new ItemStack(Items.DIAMOND, 1), 1,
-            new ItemStack(Items.POTIONITEM, 1, 0), 1,
+            net.minecraft.potion.PotionUtils.addPotionToItemStack(new ItemStack(Items.POTIONITEM, 1, 0),
+                    net.minecraft.init.PotionTypes.WATER), 1,
             new FluidStack(FluidRegistry.WATER, 2000),
             null,
             new ItemStack(ModItems.COOLING_LIQUID_BOTTLE),
-            false,
+            true,
             20
         );
+
+        // Reaction Chamber: the Plasma Emitter is a beam focus (as Techguns'
+        // Heat Ray: 100 RF per reaction tick, its sound).
+        techguns.tileentities.operation.ReactionBeamFocus.addBeamFocus(new ItemStack(ModItems.PLASMA_EMITTER), 100,
+                techguns.TGSounds.REACTION_CHAMBER_HEATRAY_WORK);
+
+        addReactionChamberRecipes();
+
+        // Upgrade Bench: HUD Targeting System (Elite Upgrade Bench only).
+        com.TGaddon.techgunsexpanded.hud.HudTargeting.addUpgradeRecipe();
+        // Upgrade Bench: Predictive Targeting System (Elite Upgrade Bench only).
+        com.TGaddon.techgunsexpanded.hud.PredictiveTargeting.addUpgradeRecipe();
+
+        rebalanceReactionChamber();
+        addOtherOilsAsFuel();
+        addPermanentFallbackRecipes();
+        fixGrinderGunRecipes();
+    }
+
+    /**
+     * Techguns' Grinder recipes for guns match the input's item damage, and
+     * expect 0. Some gun crafting recipes give the gun damage (an empty
+     * magazine: Infiltrator, M4 with an empty mag, Combat Shotgun), and an
+     * old-style gun keeps its ammo as damage; until Techguns turns that into
+     * its ammo tag (which crafting outside the crafting table, or a crafting
+     * mod, may skip) such a gun matched no recipe and the Grinder took it but
+     * never ground it. Recipes for damageable items (guns, tools) now match
+     * the item whatever its damage. Used by Techguns' Grinder and ours.
+     */
+    private static void fixGrinderGunRecipes() {
+        java.util.List<techguns.tileentities.operation.GrinderRecipes.GrinderRecipe> recipes =
+                techguns.tileentities.operation.GrinderRecipes.recipes;
+        int fixed = 0;
+        for (int i = 0; i < recipes.size(); i++) {
+            techguns.tileentities.operation.GrinderRecipes.GrinderRecipe r = recipes.get(i);
+            if (r.getClass() != techguns.tileentities.operation.GrinderRecipes.GrinderRecipe.class) {
+                continue; // chance and armor recipes keep their own matching
+            }
+            java.util.List<java.util.List<ItemStack>> inputs = r.getItemInputs();
+            if (inputs.isEmpty() || inputs.get(inputs.size() - 1).size() != 1) {
+                continue;
+            }
+            ItemStack in = inputs.get(inputs.size() - 1).get(0);
+            if (in.isEmpty() || !in.getItem().isDamageable()) {
+                continue;
+            }
+            recipes.set(i, new AnyDamageGrinderRecipe(in, r));
+            fixed++;
+        }
+        logger.info("[TechgunsExpanded] Grinder: " + fixed + " gun/tool recipes now accept any damage");
+    }
+
+    /** A Techguns Grinder recipe that matches its input item whatever the item's damage. */
+    private static class AnyDamageGrinderRecipe extends techguns.tileentities.operation.GrinderRecipes.GrinderRecipe {
+
+        private final net.minecraft.item.Item item;
+        private final techguns.tileentities.operation.GrinderRecipes.GrinderRecipe original;
+
+        AnyDamageGrinderRecipe(ItemStack input, techguns.tileentities.operation.GrinderRecipes.GrinderRecipe original) {
+            super(new techguns.util.ItemStackOreDict(input, 1), outputsOf(original));
+            this.item = input.getItem();
+            this.original = original;
+        }
+
+        private static ItemStack[] outputsOf(techguns.tileentities.operation.GrinderRecipes.GrinderRecipe r) {
+            java.util.List<ItemStack> out = new java.util.ArrayList<>();
+            for (java.util.List<ItemStack> l : r.getItemOutputs()) {
+                out.addAll(l);
+            }
+            return out.toArray(new ItemStack[0]);
+        }
+
+        @Override
+        public boolean matchesInput(techguns.util.ItemStackOreDict input) {
+            return input.item != null && !input.item.isEmpty() && input.item.getItem() == this.item;
+        }
+
+        @Override
+        public techguns.tileentities.operation.MachineOperation getOperation(ItemStack input,
+                                                                            techguns.tileentities.GrinderTileEnt tile) {
+            return this.original.getOperation(input, tile);
+        }
+    }
+
+    /**
+     * Techguns' Reaction Chamber recipes take far too much energy. JEI shows
+     * the energy per reaction tick times the required completion; these
+     * divide the energy per reaction tick (RFTick), so the whole reaction
+     * takes that much less.
+     */
+    private static void rebalanceReactionChamber() {
+        divideReactionEnergy("RC_URANIUM", 8);    // Enriched Uranium: 1,000,000 -> 125,000 FE
+        divideReactionEnergy("RC_UV_WHEAT", 5);   // Wheat from seeds:   250,000 ->  50,000 FE
+        divideReactionEnergy("RC_BLAZEROD", 8);   // Blaze Rod:          750,000 ->  93,750 FE
+        divideReactionEnergy("RC_GLOWSTONE", 8);  // Glowstone:          750,000 ->  93,750 FE
+        divideReactionEnergy("RC_LASER_FOCUS", 10); // Laser Focus:      500,000 ->  50,000 FE
+        divideReactionEnergy("RC_ANTIGRAV", 10);  // Anti-Gravity Core: 3,500,000 -> 350,000 FE
+    }
+
+    private static void divideReactionEnergy(String id, int divisor) {
+        ReactionChamberRecipe recipe = ReactionChamberRecipe.getByKey(id);
+        if (recipe != null) {
+            recipe.RFTick = Math.max(1, recipe.RFTick / divisor);
+        } else {
+            logger.warn("[TechgunsExpanded] Reaction Chamber recipe " + id + " not found, energy not changed");
+        }
+    }
+
+    /** Mekanism's Liquid Ethene (its Rotary Condensentrator turns Ethene gas into it). */
+    private static final String MEKANISM_LIQUID_ETHENE = "liquidethene";
+
+    /**
+     * Our Reaction Chamber recipes (Techguns' ReactionChamberRecipe; the chamber
+     * must hold exactly liquidLevel buckets, and the whole of it is used).
+     *
+     * Plasma Hardened Laser Barrel (from a Shielded Titanium Barrel) and
+     * Railgun Sniper Barrel (from a Gauss Rifle Barrel), same recipe: Plasma Emitter
+     * focus, intensity 8 (stable: no instability, so it stays at 8), 2 reaction
+     * ticks both needed, 5000 RF each = 10000 RF; failure: the item breaks
+     * (the mildest risk). Liquid:
+     *  - 6000 mB Water, always;
+     *  - or, with Mekanism, 3000 mB of its Liquid Ethene ("liquidethene" only:
+     *    the balance is for Mekanism's ethylene, no other mod's).
+     */
+    private static void addReactionChamberRecipes() {
+        net.minecraftforge.fluids.Fluid ethene = net.minecraftforge.fml.common.Loader.isModLoaded("mekanism")
+                ? FluidRegistry.getFluid(MEKANISM_LIQUID_ETHENE) : null;
+        addPlasmaBarrelRecipe("TGE_PLASMA_HARDENED_LASER_BARREL", techguns.TGItems.BARREL_TITANIUM,
+                new ItemStack(ModItems.PLASMA_HARDENED_LASER_BARREL), ethene);
+        addPlasmaBarrelRecipe("TGE_RAILGUN_SNIPER_BARREL", techguns.TGItems.BARREL_GAUSS,
+                new ItemStack(ModItems.RAILGUN_SNIPER_BARREL), ethene);
+        logger.info("[TechgunsExpanded] Reaction Chamber: Plasma Hardened Laser Barrel, Railgun Sniper Barrel (water"
+                + (ethene != null ? ", Mekanism liquid ethene" : "; no Mekanism liquid ethene") + ")");
+    }
+
+    /** One barrel recipe as described above (water, and Mekanism liquid ethene if there). */
+    private static void addPlasmaBarrelRecipe(String id, ItemStack inputBarrel, ItemStack out,
+                                              net.minecraftforge.fluids.Fluid ethene) {
+        ItemStack plasmaEmitter = new ItemStack(ModItems.PLASMA_EMITTER);
+        ItemStackOreDict input = new ItemStackOreDict(techguns.TGItems.newStack(inputBarrel, 1));
+        ReactionChamberRecipe.addRecipe(id, input, plasmaEmitter, FluidRegistry.WATER, new ItemStack[] {out},
+                2, 2, 8, 0, 6, 6000, 0.0F, ReactionChamberRecipe.RiskType.BREAK_ITEM, 5000);
+        if (ethene != null) {
+            ReactionChamberRecipe.addRecipe(id + "_ETHENE", input, plasmaEmitter, ethene,
+                    new ItemStack[] {out.copy()}, 2, 2, 8, 0, 3, 3000, 0.0F,
+                    ReactionChamberRecipe.RiskType.BREAK_ITEM, 5000);
+        }
+    }
+
+    /**
+     * Every oil works like ours. Techguns knows two lists: oils (config
+     * FluidListOil: "oil", "crude_oil", ... - only Raw Plastic) and fuels
+     * (FluidListFuel: "fuel", "diesel", ... - Fuel Tank, TGX, High Velocity
+     * Rocket, and fuel for the Ore Drill). Our oil is in both; another mod's
+     * oil (Galacticraft's is "oil") only in the first, so it made plastic and
+     * nothing else. Each oil that is not a fuel yet becomes one: added to the
+     * fuels list (the Ore Drill reads it while running, JEI when it loads) and
+     * given the fuel recipes Techguns made for the fuels it knew (its recipes
+     * were built in the recipe registry event, before this), with Techguns'
+     * amounts:
+     *  - Fuel Tank: Empty Fuel Tank (flask slot) + 250 mB;
+     *  - TGX: Gunpowder + Lapis + 250 mB;
+     *  - High Velocity Rocket: Rocket + 125 mB.
+     */
+    private static void addOtherOilsAsFuel() {
+        ItemStack fuelTank = techguns.TGItems.newStack(techguns.TGItems.FUEL_TANK, 1);
+        ItemStack fuelTankEmpty = techguns.TGItems.newStack(techguns.TGItems.FUEL_TANK_EMPTY, 1);
+        StringBuilder added = new StringBuilder();
+        for (net.minecraftforge.fluids.Fluid f : new java.util.ArrayList<>(TGFluids.oils)) {
+            if (f == null || TGFluids.fuels.contains(f)) {
+                continue;
+            }
+            TGFluids.fuels.add(f);
+            ChemLabRecipes.addRecipe((ItemStack) null, 0, (ItemStack) null, 0, fuelTankEmpty, 1,
+                    new FluidStack(f, 250), null, fuelTank, false, 1);
+            ChemLabRecipes.addRecipe("gunpowder", 1, "gemLapis", 1, null, 0,
+                    new FluidStack(f, 250), null, techguns.TGItems.newStack(techguns.TGItems.TGX, 1), true, 20);
+            ChemLabRecipes.addRecipe(techguns.TGItems.newStack(techguns.TGItems.ROCKET, 1), 1, (ItemStack) null, 0,
+                    null, 0, new FluidStack(f, 125), null,
+                    techguns.TGItems.newStack(techguns.TGItems.ROCKET_HIGH_VELOCITY, 1), false, 5);
+            added.append(added.length() == 0 ? "" : ", ").append(f.getName());
+        }
+        logger.info("[TechgunsExpanded] Oils now also used as fuel: "
+                + (added.length() == 0 ? "none (no other mod's oil)" : added));
+    }
+
+    /**
+     * Techguns' Chem Lab recipes for when there is no oil or fuel: it adds
+     * them only if no oil / fuel fluid exists. Our oil counts as both, so
+     * Techguns would drop them; oil is hard to get, so they stay, always, and
+     * oil is just the other way to make these:
+     *  - Raw Plastic: Raw Rubber + Coal + 1000 mB Water;
+     *  - TGX: Gunpowder + Lapis + 500 mB Lava;
+     *  - High Velocity Rocket: Rocket + 250 mB Lava;
+     *  - Fuel Tank: Empty Fuel Tank + 1000 mB Lava (a bucket per tank; with
+     *    fuel or oil it is 250 mB) - see addLavaFuelTankRecipe.
+     * (TGX and the rocket Techguns keeps itself when its config
+     * keepLavaRecipesWhenFuelIsPresent is on: then they are not added twice.)
+     */
+    private static void addPermanentFallbackRecipes() {
+        ChemLabRecipes.addRecipe("itemRawRubber", 1, new ItemStack(Items.COAL, 1), 1, null, 0,
+                new FluidStack(TGFluids.WATER, 1000), null, techguns.TGItems.newStack(techguns.TGItems.RAW_PLASTIC, 1),
+                true, 25);
+        if (!techguns.TGConfig.keepLavaRecipesWhenFuelIsPresent) {
+            ChemLabRecipes.addRecipe("gunpowder", 1, "gemLapis", 1, null, 0,
+                    new FluidStack(FluidRegistry.LAVA, 500), null, techguns.TGItems.newStack(techguns.TGItems.TGX, 1),
+                    true, 20);
+            ChemLabRecipes.addRecipe(techguns.TGItems.newStack(techguns.TGItems.ROCKET, 1), 1, (ItemStack) null, 0,
+                    null, 0, new FluidStack(TGFluids.LAVA, 250), null,
+                    techguns.TGItems.newStack(techguns.TGItems.ROCKET_HIGH_VELOCITY, 1), false, 5);
+        }
+        addLavaFuelTankRecipe();
+    }
+
+    /** Lava per Fuel Tank: one bucket (fuel / oil: 250 mB). */
+    private static final int LAVA_PER_FUEL_TANK = 1000;
+
+    /**
+     * Filling Fuel Tanks with lava.
+     *
+     * Techguns' lava recipe has the Empty Fuel Tank in the Chem Lab's first
+     * input slot, its fuel recipes in the flask (bottle) slot. Once any fuel
+     * recipe exists (our oil is a fuel) the Chem Lab lets an Empty Fuel Tank
+     * only into the flask slot, so the lava recipe could never be used. Every
+     * lava recipe with the tank in an input slot (ours before 1.4, Techguns'
+     * own with keepLavaRecipesWhenFuelIsPresent) is removed, and the lava
+     * recipe is added the way the fuel ones are: tank in the flask slot.
+     */
+    private static void addLavaFuelTankRecipe() {
+        ItemStack fuelTank = techguns.TGItems.newStack(techguns.TGItems.FUEL_TANK, 1);
+        ItemStack fuelTankEmpty = techguns.TGItems.newStack(techguns.TGItems.FUEL_TANK_EMPTY, 1);
+        java.util.Iterator<ChemLabRecipes.ChemLabRecipe> it = ChemLabRecipes.getRecipes().iterator();
+        int removed = 0;
+        while (it.hasNext()) {
+            ChemLabRecipes.ChemLabRecipe r = it.next();
+            if (r.slot1 != null && r.slot1.isEqualWithOreDict(fuelTankEmpty)
+                    && r.output != null && r.output.isItemEqual(fuelTank)) {
+                it.remove();
+                removed++;
+            }
+        }
+        ChemLabRecipes.addRecipe((ItemStack) null, 0, (ItemStack) null, 0, fuelTankEmpty, 1,
+                new FluidStack(TGFluids.LAVA, LAVA_PER_FUEL_TANK), null, fuelTank, false, 1);
+        logger.info("[TechgunsExpanded] Fuel Tank: lava recipe in the flask slot (" + LAVA_PER_FUEL_TANK
+                + " mB), " + removed + " unusable input-slot recipe(s) removed");
     }
 
 }
